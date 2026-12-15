@@ -151,6 +151,7 @@
   .layers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 12px 0; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid #8884; }
   .layers div { padding: 44px 12px 12px; font-size: 13px; line-height: 1.4; min-width: 0; } .layers small { display: block; font-family: ui-monospace, monospace; }
   .picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 18px; }
+  .picker[hidden] { display: none; }
   .picker label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
   .picker input, .picker select { height: 40px; padding: 0 12px; min-width: 150px; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: 14px var(--font-sans); }
   .picker input:focus-visible, .picker select:focus-visible, .btn:focus-visible, .copy:focus-visible, .pal-row button:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent); outline-offset: 1px; }
@@ -201,7 +202,8 @@
       <h1><span data-brand></span>. Design System Foundation · Dev handoff</h1>
       <p>Cách đưa bộ token vào code: Tailwind CSS v4 + shadcn/ui. Mọi bảng và màu trên trang sinh từ cùng engine với plugin Figma, theo preset đang chọn.</p>
       <div class="chips"><span class="chip on" id="preset-chip"></span><span class="chip">Tailwind v4</span><span class="chip">shadcn/ui</span><span class="chip" id="count-chip"></span><span class="chip">Light / Dark</span></div>
-      <form class="picker" id="picker">
+      <!-- đang ẩn: bỏ hidden để hiện lại khung chọn preset -->
+      <form class="picker" id="picker" hidden>
         <label>Bộ màu<select id="p-set"></select></label>
         <label>Mã preset<input id="p-code" spellcheck="false" autocomplete="off"></label>
         <label>Tên brand<input id="p-brand" autocomplete="off"></label>
@@ -239,7 +241,7 @@
       <ol>
         <li>Cài shadcn và các gói cần dùng:<pre><code>npx shadcn@latest init
 npm i tw-animate-css lucide-react clsx tailwind-merge</code></pre></li>
-        <li>Lấy đúng preset designer đã Apply: nhập mã preset ở đầu trang rồi bấm <b>globals.css</b> ở khung cài nhanh. Thay nội dung <code>app/globals.css</code> bằng file vừa tải. Nếu <code>shadcn init</code> đã thêm dòng <code>@import</code> khác, ví dụ <code>shadcn/tailwind.css</code>, thì giữ lại dòng đó.</li>
+        <li>Lấy đúng preset designer đã Apply: mở trang này bằng link designer gửi rồi bấm <b>globals.css</b> ở khung cài nhanh. Thay nội dung <code>app/globals.css</code> bằng file vừa tải. Nếu <code>shadcn init</code> đã thêm dòng <code>@import</code> khác, ví dụ <code>shadcn/tailwind.css</code>, thì giữ lại dòng đó.</li>
         <li>Khai báo font <b id="font-name"></b>:<pre><code id="font-code"></code></pre><pre><code>// app/layout.tsx
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
