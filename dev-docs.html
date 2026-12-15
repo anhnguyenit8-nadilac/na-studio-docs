@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Na Studio. Design System Foundation — Dev handoff</title>
+<!-- biến token (:root / .dark) được sinh từ engine khi mở trang -->
+<style id="tokens"></style>
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font: 15px/1.65 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-underline-offset: 3px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  :not(pre) > code { background: var(--muted); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  pre { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; overflow: auto; line-height: 1.55; margin: 10px 0 16px; }
+  pre .copy { position: absolute; top: 8px; right: 8px; }
+
+  .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding: 32px 20px 96px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 18px; }
+  nav.toc .brand i { width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; font-style: normal; font-size: 15px; }
+  nav.toc a { display: block; color: var(--muted-foreground); text-decoration: none; padding: 4px 0 4px 12px; border-left: 2px solid var(--border); }
+  nav.toc a:hover { color: var(--foreground); border-color: var(--primary); }
+
+  header.hero { padding: 8px 0 28px; border-bottom: 1px solid var(--border); }
+  header.hero h1 { font-size: 40px; line-height: 48px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  header.hero p { margin: 0; color: var(--muted-foreground); max-width: 680px; font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 3px 10px; color: var(--muted-foreground); }
+  .chip.on { background: var(--accent); color: var(--accent-foreground); border-color: transparent; }
+
+  main { min-width: 0; }
+  section { padding-top: 8px; }
+  h2 { font-size: 24px; line-height: 32px; margin: 52px 0 6px; scroll-margin-top: 20px; }
+  h2 small { font-size: 13px; font-weight: 600; color: var(--muted-foreground); margin-left: 8px; }
+  h3 { font-size: 16px; margin: 26px 0 6px; }
+  .lead { color: var(--muted-foreground); margin: 0 0 14px; }
+  ol, ul { padding-left: 22px; } li { margin: 4px 0; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { color: var(--muted-foreground); font-weight: 600; font-size: 12px; background: var(--muted); }
+  td.swc { white-space: nowrap; }
+  td.note { color: var(--muted-foreground); font-size: 13px; min-width: 180px; }
+  tr.group th { background: transparent; color: var(--foreground); font-size: 13px; padding-top: 16px; }
+
+  .sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; vertical-align: middle; margin-right: 8px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+  .copyable { cursor: pointer; border: 0; font: inherit; color: inherit; }
+  .copyable:hover { outline: 1px solid var(--ring); }
+  .copy { font: 600 12px/1 var(--font-sans); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); cursor: pointer; }
+  .warn { color: var(--destructive); font-weight: 600; }
+
+  .callout { border-radius: var(--radius-xl); padding: 12px 16px; margin: 14px 0; border: 1px solid var(--border); background: var(--card); }
+  .callout.tip { background: var(--accent); color: var(--accent-foreground); border-color: transparent; }
+  .callout.warn-box { border-color: var(--warning); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .do, .dont { border-radius: var(--radius-xl); padding: 12px 16px; border: 1px solid var(--border); background: var(--card); }
+  .do b { color: var(--success); } .dont b { color: var(--destructive); }
+  .do pre, .dont pre { margin: 8px 0 0; }
+
+  /* palette */
+  .pal { margin: 14px 0; }
+  .pal-name { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .pal-name span { color: var(--muted-foreground); font-weight: 400; font-size: 13px; margin-left: 6px; }
+  .pal-row { display: grid; grid-template-columns: repeat(var(--n, 11), minmax(0, 1fr)); gap: 4px; }
+  .pal-row button { height: 52px; border-radius: 8px; border: 0; cursor: pointer; position: relative; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .pal-row button:hover { transform: translateY(-2px); transition: transform .12s; }
+  .pal-row small { display: block; font-size: 11px; color: var(--muted-foreground); text-align: center; margin-top: 2px; font-family: ui-monospace, monospace; }
+
+  /* preview components (dùng đúng recipe Tailwind ở mục 9, viết lại bằng CSS) */
+  .stage { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); padding: 24px; display: grid; gap: 18px; margin: 12px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font: 700 14px/1 var(--font-sans); background: var(--primary); color: var(--primary-foreground); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .btn:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); }
+  .btn.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); box-shadow: var(--shadow-sm); }
+  .btn.ghost { background: transparent; color: var(--foreground); }
+  .btn.ghost:hover, .btn.outline:hover { background: var(--accent); color: var(--accent-foreground); }
+  .btn.destructive { background: var(--destructive); color: #fff; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font: 700 12px/1 var(--font-sans); background: var(--primary); color: var(--primary-foreground); }
+  .badge.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .badge.success { background: var(--success); color: var(--success-foreground); }
+  .badge.warning { background: var(--warning); color: var(--warning-foreground); }
+  .badge.destructive { background: var(--destructive); color: #fff; }
+  .input { height: 40px; width: 220px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--input); background: var(--card); color: var(--muted-foreground); font: 14px var(--font-sans); display: inline-flex; align-items: center; }
+  .input.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); color: var(--foreground); }
+  .card { width: 300px; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: 20px; display: grid; gap: 6px; }
+  .card b { font-size: 18px; line-height: 28px; }
+  .card span { color: var(--muted-foreground); font-size: 14px; }
+  .card .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .panel { width: 340px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 24px; display: grid; gap: 6px; }
+  .panel span { color: var(--muted-foreground); font-size: 14px; }
+
+
+  .type-row { display: grid; grid-template-columns: 150px 1fr 150px; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .meta { font-size: 12px; color: var(--muted-foreground); font-family: ui-monospace, monospace; }
+
+  .shapes { display: flex; flex-wrap: wrap; gap: 14px; }
+  .shape { width: 120px; height: 84px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; text-align: center; font-size: 12px; color: var(--muted-foreground); line-height: 1.35; }
+  .shape b { display: block; color: var(--foreground); font-size: 13px; }
+
+  .toolbar { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 5; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--foreground); color: var(--background); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; transition: all .18s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    nav.toc { position: static; margin-bottom: 20px; }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .type-row { grid-template-columns: 1fr; gap: 2px; }
+    header.hero h1 { font-size: 30px; line-height: 36px; }
+  }
+
+  :root { --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .badge svg.i { width: 12px; height: 12px; }
+  .btn.sm { height: 36px; padding: 0 12px; } .btn.lg { height: 48px; padding: 0 24px; } .btn.icon { width: 40px; padding: 0; justify-content: center; }
+  .badge.outline { background: transparent; color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border); }
+  .soft-success { background: var(--success-soft); color: var(--success-soft-foreground); } .soft-info { background: var(--info-soft); color: var(--info-soft-foreground); }
+  .soft-warning { background: var(--warning-soft); color: var(--warning-soft-foreground); } .soft-destructive { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+  .soft-primary { background: var(--primary-soft); color: var(--primary-soft-foreground); }
+
+  .bar { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow-x: auto; }
+  .bar > * { flex: none; }
+  .bar .grow { flex: 1; min-width: 8px; }
+  .mark { width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; }
+  .bar .vline { width: 1px; height: 16px; background: var(--border); }
+  .bar .nav { display: flex; gap: 4px; }
+  .bar .nav a { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: var(--radius-md); color: var(--muted-foreground); font: 700 14px/1 var(--font-sans); text-decoration: none; white-space: nowrap; }
+  .bar .nav a.on { background: var(--accent); color: var(--accent-foreground); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--muted); display: grid; place-items: center; font-size: 12px; }
+
+  .ai { width: 100%; max-width: 400px; background: var(--popover); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: grid; font-size: 14px; line-height: 20px; }
+  .ai header { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); }
+  .ai header b { flex: 1; color: var(--foreground); }
+  .ai .body { display: grid; gap: 12px; padding: 16px; }
+  .ai .sug { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .ai .sug.on { background: var(--accent); }
+  .ai .sug .box { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--muted); display: grid; place-items: center; flex: none; }
+  .ai .sug.on .box { background: var(--background); }
+  .ai .sug div { flex: 1; } .ai .sug b, .ai .sug small { display: block; } .ai small { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+  .ai .msg { justify-self: end; max-width: 284px; background: var(--muted); border-radius: var(--radius-lg); padding: 8px 12px; }
+  .ai .compose { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--input); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); color: var(--muted-foreground); }
+  .ai .compose .tools { display: flex; justify-content: space-between; align-items: center; }
+
+  .layers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 12px 0; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid #8884; }
+  .layers div { padding: 44px 12px 12px; font-size: 13px; line-height: 1.4; min-width: 0; } .layers small { display: block; font-family: ui-monospace, monospace; }
+  .picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 18px; }
+  .picker label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+  .picker input, .picker select { height: 40px; padding: 0 12px; min-width: 150px; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--background); color: var(--foreground); font: 14px var(--font-sans); }
+  .picker input:focus-visible, .picker select:focus-visible, .btn:focus-visible, .copy:focus-visible, .pal-row button:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent); outline-offset: 1px; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+  .set { border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); padding: 14px; display: grid; gap: 10px; }
+  .set .strip { display: flex; gap: 4px; } .set .strip span { flex: 1; height: 28px; border-radius: 6px; }
+  .set a { font-size: 13px; }
+  section { min-width: 0; }
+  .prog { height: 8px; width: 240px; max-width: 100%; border-radius: 999px; overflow: hidden; background: var(--primary-soft); }
+  .prog::before { content: ""; display: block; height: 100%; width: var(--v); border-radius: 999px; background: var(--primary); }
+  .stage > * { min-width: 0; } .card, .panel, .input { max-width: 100%; }
+  @media (max-width: 860px) { .layers { grid-template-columns: minmax(0, 1fr); } .layers div { padding: 12px; } .picker label, .picker input, .picker select { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="toolbar"><button class="copy" id="mode-btn" type="button">Dark</button></div>
+<div class="toast" id="toast" role="status">Đã copy</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Mục lục">
+    <div class="brand"><i id="brand-mark"></i><span data-brand></span></div>
+    <a href="#bat-dau">1. Bắt đầu nhanh</a>
+    <a href="#quy-tac">2. Quy tắc dùng token</a>
+    <a href="#mau">3. Màu semantic</a>
+    <a href="#palette">4. Palette gốc</a>
+    <a href="#migrate">5. Chuyển từ biến cũ</a>
+    <a href="#preset">6. Preset &amp; brand</a>
+    <a href="#chu">7. Typography</a>
+    <a href="#radius">8. Bo góc &amp; shadow</a>
+    <a href="#component">9. Component recipes</a>
+    <a href="#figma">10. Figma ↔ Code</a>
+    <a href="#review">11. Checklist review</a>
+    <a href="#file">12. File &amp; build</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1><span data-brand></span>. Design System Foundation · Dev handoff</h1>
+      <p>Cách đưa bộ token vào code: Tailwind CSS v4 + shadcn/ui. Mọi bảng và màu trên trang sinh từ cùng engine với plugin Figma, theo preset đang chọn.</p>
+      <div class="chips"><span class="chip on" id="preset-chip"></span><span class="chip">Tailwind v4</span><span class="chip">shadcn/ui</span><span class="chip" id="count-chip"></span><span class="chip">Light / Dark</span></div>
+      <form class="picker" id="picker">
+        <label>Bộ màu<select id="p-set"></select></label>
+        <label>Mã preset<input id="p-code" spellcheck="false" autocomplete="off"></label>
+        <label>Tên brand<input id="p-brand" autocomplete="off"></label>
+        <button class="btn" type="submit">Xem preset</button>
+        <button class="btn outline" type="button" id="dl-css">Tải globals.css</button>
+      </form>
+    </header>
+
+    <section id="bat-dau">
+      <h2>1. Bắt đầu nhanh</h2>
+      <p class="lead">Dùng cho project Next.js + Tailwind v4.</p>
+      <ol>
+        <li>Cài shadcn, animation và icon:<pre><code>npx shadcn@latest init
+npm i tw-animate-css lucide-react</code></pre></li>
+        <li>Lấy đúng preset designer đã Apply: nhập mã preset ở đầu trang rồi bấm <b>Tải globals.css</b>. Thay nội dung <code>app/globals.css</code> bằng file vừa tải. Nếu <code>shadcn init</code> đã thêm dòng <code>@import</code> khác, ví dụ <code>shadcn/tailwind.css</code>, thì giữ lại dòng đó.</li>
+        <li>Khai báo font <b id="font-name"></b>:<pre><code id="font-code"></code></pre><pre><code>// app/layout.tsx
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;html lang="vi" className={font.variable} suppressHydrationWarning&gt;
+      &lt;body&gt;{children}&lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre><span id="font-after"></span><pre><code id="font-theme"></code></pre></li>
+        <li><span class="warn">Bắt buộc:</span> khai báo thang chữ cho <code>cn()</code>. Nếu bỏ qua, <code>tailwind-merge</code> hiểu <code>text-label-medium</code> là màu chữ và xoá nó khi đứng cạnh <code>text-primary-foreground</code>. Nút sẽ mất cỡ chữ mà không báo lỗi.<pre><code>// lib/utils.ts
+import { clsx, type ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [__TEXT_KEYS__],
+    },
+  },
+});
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}</code></pre><span class="lead">Cú pháp này dành cho <code>tailwind-merge</code> v3, là bản đi với Tailwind v4.</span></li>
+        <li>Thêm component rồi chỉnh kích thước theo mục 9:<pre><code>npx shadcn@latest add button badge input label select checkbox switch card dialog sheet dropdown-menu tabs table sonner</code></pre></li>
+        <li>Dark mode: thêm class <code>dark</code> vào <code>&lt;html&gt;</code>. Cần nút chuyển thì dùng <code>next-themes</code> với <code>attribute="class"</code>.</li>
+      </ol>
+    </section>
+
+    <section id="quy-tac">
+      <h2>2. Quy tắc dùng token</h2>
+      <div class="grid2">
+        <div class="do"><b>Nên</b><ul>
+          <li>Dùng màu semantic: <code>bg-primary</code>, <code>text-muted-foreground</code>.</li>
+          <li>Ghép cặp nền và chữ: <code>bg-X</code> với <code>text-X-foreground</code>.</li>
+          <li>Trạng thái nền nhạt: <code>bg-X-soft</code> với <code>text-X-soft-foreground</code>.</li>
+          <li>Chữ theo thang: <code>text-h*</code>, <code>text-s*</code>, <code>text-b*</code>, <code>text-label-*</code>.</li>
+        </ul><pre><code>&lt;div className="rounded-xl border bg-card p-6 shadow-sm"&gt;
+  &lt;p className="text-s1"&gt;Kho Bình Dương&lt;/p&gt;
+  &lt;p className="text-b2 text-muted-foreground"&gt;128 mặt hàng&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="dont"><b>Không nên</b><ul>
+          <li>Viết hex trong code: <code>bg-[#0D69B3]</code>.</li>
+          <li>Màu mặc định của Tailwind: <code>bg-blue-600</code>, <code>text-gray-500</code>.</li>
+          <li>Cỡ chữ, bo góc tuỳ ý: <code>text-[15px]</code>, <code>rounded-[14px]</code>.</li>
+          <li>Viết riêng <code>dark:</code> cho màu: token đã tự đổi.</li>
+        </ul><pre><code>&lt;div className="rounded-[14px] bg-white p-6 shadow"&gt;
+  &lt;p className="text-[18px] font-medium"&gt;Kho Bình Dương&lt;/p&gt;
+  &lt;p className="text-sm text-gray-500"&gt;128 mặt hàng&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+      </div>
+      <div class="callout"><code>destructive</code> không có biến <code>-foreground</code>, giống shadcn. Trên nền <code>bg-destructive</code> dùng <code>text-white</code>.</div>
+    </section>
+
+    <section id="mau">
+      <h2>3. Màu semantic <small id="sem-count"></small></h2>
+      <p class="lead">Tự đổi theo Light / Dark. Bấm vào tên class để copy.</p>
+      <div class="table-wrap"><table id="color-table"><tr><th>Token</th><th>Tailwind</th><th>Light</th><th>Dark</th><th>Dùng cho</th></tr></table></div>
+    </section>
+
+    <section id="dark">
+      <h3>Phân lớp trong Dark mode</h3>
+      <p class="lead">Shadow gần như không thấy trên nền tối, nên Dark mode phân lớp bằng độ sáng: lớp càng nổi càng sáng, mép có viền.</p>
+      <div class="layers dark" id="layers"></div>
+      <ul>
+        <li>Không đặt <code>bg-background</code> cho dialog, sheet, drawer: chúng sẽ chìm vào nền trang. Dùng <code>bg-popover</code>.</li>
+        <li>Card luôn kèm class <code>border</code>.</li>
+        <li>Mục đang chọn dùng <code>bg-accent</code>, trong sidebar dùng <code>bg-sidebar-accent</code>.</li>
+        <li>Chữ trên nút <code>primary</code> có thể đen trong Dark mode để đủ tương phản. Luôn dùng <code>text-primary-foreground</code>, không viết <code>text-white</code>.</li>
+      </ul>
+    </section>
+
+    <section id="palette">
+      <h2>4. Palette gốc</h2>
+      <p class="lead">Các thang màu mà preset này dùng để tạo màu semantic, trong Figma là collection <b>Global</b>. Bấm vào ô để copy mã hex.</p>
+      <div class="callout">Palette <b>không</b> có class Tailwind trong <code>globals.css</code>. Code chỉ dùng màu semantic ở mục 3. Thiếu màu nào thì thêm token vào <code>src/engine.js</code>, không viết hex.</div>
+      <div id="palettes"></div>
+    </section>
+
+    <section id="migrate">
+      <h2>5. Chuyển từ biến cũ</h2>
+      <p class="lead">Thiết kế cũ dùng biến Figma dạng <code>background/primary</code>, <code>button/primary/bg</code>. Khi dev gặp tên cũ trong Dev Mode, tra bảng này.</p>
+      <div class="callout warn-box"><span class="warn">Dễ nhầm:</span> <code>primary</code> cũ trong <code>background/primary</code> và <code>text/primary</code> nghĩa là "mặc định", không phải màu thương hiệu. Nay <code>primary</code> luôn là màu thương hiệu.</div>
+      <div class="table-wrap"><table id="migrate-table"><tr><th>Biến Figma cũ</th><th>Class mới</th><th>Ghi chú</th></tr></table></div>
+      <h3>Tìm màu và cỡ chữ viết cứng trong code</h3><pre><code>grep -rnE "\[#[0-9a-fA-F]{3,8}\]|(bg|text|border|ring|fill|stroke)-(gray|slate|zinc|neutral|stone|red|green|blue|amber|yellow|indigo)-[0-9]+|text-\[[0-9]+px\]" src app components</code></pre>
+    </section>
+
+    <section id="preset">
+      <h2>6. Preset &amp; brand</h2>
+      <p class="lead">Mã preset ghi lại màu, font và bo góc. Đổi preset chỉ cần thay <code>globals.css</code>, không sửa component. Tên brand không nằm trong mã, nên designer cần gửi cả hai.</p>
+      <div class="sets" id="sets"></div>
+      <p>Gửi link cho dev với đúng cấu hình: <code class="copyable" id="share" data-copy=""></code></p>
+    </section>
+
+    <section id="chu">
+      <h2>7. Typography</h2>
+      <p class="lead">Mỗi class gồm cỡ chữ, line-height và độ đậm, nên không cần thêm <code>font-bold</code>. Thẻ <code>h1–h6</code> tự dùng <code>font-heading</code>; tiêu đề không nằm trong thẻ <code>h*</code> thì thêm class này.</p>
+      <div class="table-wrap" style="padding:4px 16px" id="type-list"></div>
+      <div class="callout">Thang chữ không có <code>text-h4</code>. Từ <code>text-h3</code> xuống thẳng <code>text-h5</code>.</div>
+    </section>
+
+    <section id="radius">
+      <h2>8. Bo góc &amp; shadow</h2>
+      <p class="lead">Mọi mức bo góc tính từ <code>--radius</code>.</p>
+      <h3>Dùng mức nào cho phần nào</h3>
+      <div class="shapes" id="radius-roles"></div>
+      <div class="table-wrap"><table id="radius-table"><tr><th>Class</th><th>Công thức</th><th>Giá trị</th></tr></table></div>
+      <h3>Shadow</h3>
+      <p class="lead">Dùng shadow mặc định của Tailwind, giống component trong Figma.</p>
+      <div class="shapes">
+        <div class="shape" style="border-radius:var(--radius-md);box-shadow:var(--shadow-xs)"><div><b>shadow-xs</b>nút, ô nhập</div></div>
+        <div class="shape" style="border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)"><div><b>shadow-sm</b>card</div></div>
+        <div class="shape" style="border-radius:var(--radius-md);box-shadow:var(--shadow-md)"><div><b>shadow-md</b>popover, menu</div></div>
+        <div class="shape" style="border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)"><div><b>shadow-lg</b>dialog, sheet</div></div>
+      </div>
+    </section>
+
+    <section id="component">
+      <h2>9. Component recipes</h2>
+      <p class="lead">Component shadcn tự nhận màu từ token. Phần cần chỉnh là kích thước và kiểu chữ: bản Figma cao 40px, chữ trên nút dùng <code>text-label-medium</code>.</p>
+      <div class="stage" id="stage">
+        <div class="row"><button class="btn">Tạo đơn hàng</button><button class="btn secondary">Secondary</button><button class="btn outline">Outline</button><button class="btn ghost">Ghost</button><button class="btn destructive">Xoá đơn</button></div>
+        <div class="row"><button class="btn sm">sm · 36</button><button class="btn">default · 40</button><button class="btn lg">lg · 48</button><button class="btn icon" aria-label="Thêm" data-icon="plus"></button></div>
+        <div class="row"><span class="badge">Default</span><span class="badge secondary">Secondary</span><span class="badge outline">Outline</span><span class="badge success">Success</span><span class="badge warning">Warning</span><span class="badge destructive">Destructive</span></div>
+        <div class="row"><span class="badge soft-success" data-icon="circle-check">Đã giao</span><span class="badge soft-info" data-icon="loader-circle">Đang xử lý</span><span class="badge soft-warning" data-icon="truck">Đang vận chuyển</span><span class="badge soft-destructive" data-icon="circle-alert">Giao thất bại</span><span class="badge soft-primary" data-icon="sparkles">Mới</span></div>
+        <div class="row"><span class="input">Tìm mặt hàng…</span><span class="input focus">Thùng carton</span></div>
+        <div class="row" style="align-items:flex-start">
+          <div class="card"><b>Kho Bình Dương</b><span>128 mặt hàng · 2 sắp hết</span><div class="actions"><button class="btn outline">Kiểm kho</button><button class="btn">Nhập hàng</button></div></div>
+          <div class="panel"><b style="font-size:18px">Xoá đơn DH-1024?</b><span>Đơn hàng và lịch sử giao sẽ bị xoá.</span><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn outline">Huỷ</button><button class="btn destructive">Xoá</button></div></div>
+        </div>
+      </div>
+
+      <h3>Button — <code>components/ui/button.tsx</code></h3><pre><code>// cva base: giữ class của shadcn, đổi "text-sm font-medium" thành "text-label-medium"
+variant: {
+  default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+  outline: "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
+  ghost: "hover:bg-accent hover:text-accent-foreground",
+  destructive: "bg-destructive text-white hover:bg-destructive/90",
+  link: "text-primary underline-offset-4 hover:underline",
+},
+size: {
+  default: "h-10 gap-2 px-4",   // 40px
+  sm: "h-9 gap-1.5 px-3",       // 36px
+  lg: "h-12 gap-2 px-6",        // 48px
+  icon: "size-10",
+},</code></pre>
+      <h3>Badge và Status Badge — <code>components/ui/badge.tsx</code></h3><pre><code>// cva base: "inline-flex h-6 items-center gap-1 rounded-4xl px-2.5 text-label-small [&amp;&gt;svg]:size-3"
+variant: {
+  // default / secondary / outline / destructive: giữ của shadcn
+  success: "bg-success text-success-foreground",
+  warning: "bg-warning text-warning-foreground",
+  // Status Badge trong Figma (Tone = …), nền nhạt
+  "success-soft": "bg-success-soft text-success-soft-foreground",
+  "info-soft": "bg-info-soft text-info-soft-foreground",
+  "warning-soft": "bg-warning-soft text-warning-soft-foreground",
+  "destructive-soft": "bg-destructive-soft text-destructive-soft-foreground",
+  "primary-soft": "bg-primary-soft text-primary-soft-foreground",
+},</code></pre><pre><code>&lt;Badge variant="success-soft"&gt;&lt;CircleCheck /&gt; Đã giao&lt;/Badge&gt;
+&lt;Badge variant="info-soft"&gt;&lt;LoaderCircle /&gt; Đang xử lý&lt;/Badge&gt;
+&lt;Badge variant="warning-soft"&gt;&lt;Truck /&gt; Đang vận chuyển&lt;/Badge&gt;</code></pre>
+      <h3>Input, Textarea, Select</h3><pre><code>// input.tsx, select.tsx (SelectTrigger): cao 40px, bo md, chữ 14px
+"h-10 rounded-md border border-input bg-transparent px-3 text-b2 shadow-xs placeholder:text-muted-foreground
+ focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
+ aria-invalid:border-destructive aria-invalid:ring-destructive/20"
+
+// textarea.tsx: như trên, thay "h-10" bằng "min-h-24 py-2.5"</code></pre>
+      <h3>Card, Dialog, Popover, Sheet</h3><pre><code>// card.tsx      rounded-xl border bg-card shadow-sm     CardTitle: text-s1   CardDescription: text-b2 text-muted-foreground
+// dialog.tsx    rounded-lg border bg-popover shadow-lg      (shadcn mặc định bg-background, đổi thành bg-popover)
+// popover.tsx, dropdown-menu.tsx, select.tsx (Content)   rounded-md border bg-popover shadow-md
+// sheet.tsx     border-l bg-popover shadow-lg               (không bo góc, cũng đổi từ bg-background)</code></pre>
+
+      <h3>Navigation Bar + Ask AI</h3>
+      <div class="bar">
+        <span class="mark" data-icon="package"></span><b style="font-size:14px">Kho Bình Dương</b><span class="vline"></span>
+        <span class="nav"><a class="on">Tổng quan</a><a>Đơn hàng</a><a>Kho hàng</a><a>Vận chuyển</a></span><span class="grow"></span>
+        <span class="btn outline sm" data-icon="sparkles">Ask AI</span><span data-icon="bell"></span><span class="avatar">NL</span>
+      </div>
+      <p class="lead">Desktop cao 64px. Mobile cao 56px: ẩn menu, nút Ask AI chỉ còn icon, thêm nút mở menu. Figma: <b>Navigation Bar</b>, Variant = Desktop / Mobile.</p><pre><code>&lt;header className="flex h-16 items-center gap-2 border-b bg-background px-4"&gt;
+  &lt;Logo /&gt;
+  &lt;Button variant="ghost" size="sm"&gt;Kho Bình Dương &lt;ChevronsUpDown className="text-muted-foreground" /&gt;&lt;/Button&gt;
+  &lt;div className="h-4 w-px bg-border" /&gt;
+  &lt;nav className="hidden gap-1 lg:flex"&gt;
+    {items.map((i) =&gt; (
+      &lt;Link key={i.href} href={i.href} aria-current={i.active ? "page" : undefined}
+        className="flex h-9 items-center gap-1.5 rounded-md px-3 text-label-medium text-muted-foreground
+                   hover:text-accent-foreground
+                   aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"&gt;
+        {i.label}
+      &lt;/Link&gt;
+    ))}
+  &lt;/nav&gt;
+  &lt;div className="flex-1" /&gt;
+  &lt;Button variant="outline" size="sm" aria-expanded={aiOpen} onClick={() =&gt; setAiOpen(true)}
+    className="aria-expanded:border-ring aria-expanded:bg-accent"&gt;
+    &lt;Sparkles className={aiOpen ? "text-primary" : undefined} /&gt; Ask AI
+  &lt;/Button&gt;
+  &lt;Button variant="ghost" size="icon" aria-label="Thông báo"&gt;&lt;Bell /&gt;&lt;/Button&gt;
+  &lt;Avatar className="size-8" /&gt;
+&lt;/header&gt;</code></pre>
+
+      <h3>Website Navbar</h3>
+      <p class="lead">Navbar cho trang marketing, cao 64px, 7 bố cục trong Figma: Centered, Right, Split, Menu, Spread, Left, Inline. Split và Menu dùng cùng lưới bên dưới, đặt logo vào cột giữa.</p><pre><code>{/* Layout = Centered */}
+&lt;header className="sticky top-0 z-40 border-b bg-background"&gt;
+  &lt;div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 px-8"&gt;
+    &lt;Logo /&gt;
+    &lt;nav className="flex gap-1"&gt;{/* link giống Navigation Bar */}&lt;/nav&gt;
+    &lt;div className="flex items-center justify-end gap-3"&gt;
+      &lt;LanguageSwitch /&gt;
+      &lt;Button size="sm"&gt;Dùng thử miễn phí&lt;/Button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+
+      <h3>AI Sidebar</h3>
+      <p class="lead">Là <code>Sheet</code> bên phải, rộng 400px, 5 trạng thái: Welcome, History, Conversation, Connect, Permissions. Nhóm quyền dùng <code>Accordion</code>, chọn chế độ dùng <code>Tabs</code>, danh sách hội thoại dùng <code>Popover</code>.</p>
+      <div class="stage" style="background:var(--muted)"><div class="ai">
+        <header><b>Cuộc trò chuyện mới</b><span data-icon="plus"></span><span data-icon="x"></span></header>
+        <div class="body">
+          <div class="sug on"><span class="box" data-icon="package"></span><div><b>Tạo đơn hàng mới</b><small>Hướng dẫn từng bước</small></div><span data-icon="chevron-right"></span></div>
+          <div class="sug"><span class="box" data-icon="inbox"></span><div><b>Kiểm tra tồn kho</b><small>Mặt hàng dưới mức tối thiểu</small></div><span data-icon="chevron-right"></span></div>
+          <div class="msg">Mặt hàng nào sắp hết trong kho Bình Dương?</div>
+          <div class="compose">Hỏi về đơn hàng, kho, vận chuyển…<div class="tools"><span data-icon="paperclip"></span><span class="btn sm" style="width:36px;padding:0;justify-content:center" data-icon="arrow-up"></span></div></div>
+        </div>
+      </div></div><pre><code>&lt;Sheet open={aiOpen} onOpenChange={setAiOpen}&gt;
+  &lt;SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-[400px]"&gt;
+    &lt;SheetHeader className="h-14 flex-row items-center border-b px-4"&gt;
+      &lt;SheetTitle className="text-label-medium"&gt;Cuộc trò chuyện mới&lt;/SheetTitle&gt;
+    &lt;/SheetHeader&gt;
+
+    &lt;div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4"&gt;
+      {/* AI Suggestion */}
+      &lt;button className="group flex items-center gap-3 rounded-md border px-3 py-2.5 text-left hover:bg-accent"&gt;
+        &lt;span className="grid size-8 place-items-center rounded-sm bg-muted group-hover:bg-background"&gt;
+          &lt;Package className="size-4" /&gt;
+        &lt;/span&gt;
+        &lt;span className="flex-1"&gt;
+          &lt;span className="block text-label-medium"&gt;Tạo đơn hàng mới&lt;/span&gt;
+          &lt;span className="block text-b3 text-muted-foreground"&gt;Hướng dẫn từng bước&lt;/span&gt;
+        &lt;/span&gt;
+        &lt;ChevronRight className="size-4 text-muted-foreground" /&gt;
+      &lt;/button&gt;
+
+      {/* AI Message, Role = User */}
+      &lt;p className="ml-auto max-w-71 rounded-lg bg-muted px-3 py-2 text-b2"&gt;Mặt hàng nào sắp hết?&lt;/p&gt;
+    &lt;/div&gt;
+
+    {/* AI Composer */}
+    &lt;form className="m-4 flex flex-col gap-3 rounded-lg border border-input p-3 shadow-xs focus-within:border-ring"&gt;
+      &lt;textarea aria-label="Câu hỏi cho AI" placeholder="Hỏi về đơn hàng, kho, vận chuyển…"
+        className="resize-none bg-transparent text-b2 outline-none placeholder:text-muted-foreground" /&gt;
+      &lt;div className="flex items-center justify-end gap-1"&gt;
+        &lt;Button type="button" variant="ghost" size="icon" className="size-9" aria-label="Đính kèm"&gt;&lt;Paperclip /&gt;&lt;/Button&gt;
+        &lt;Button type="submit" size="icon" className="size-9" aria-label="Gửi"&gt;&lt;ArrowUp /&gt;&lt;/Button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/SheetContent&gt;
+&lt;/Sheet&gt;</code></pre>
+
+      <h3>Progress</h3>
+      <div class="stage" style="gap:12px"><div class="prog" style="--v:25%"></div><div class="prog" style="--v:50%"></div><div class="prog" style="--v:75%"></div><div class="prog" style="--v:100%"></div></div>
+      <pre><code>// progress.tsx: Root đổi nền thành bg-primary-soft, Indicator giữ bg-primary
+"relative h-2 w-full overflow-hidden rounded-full bg-primary-soft"
+
+&lt;Progress value={75} aria-label="Đã xử lý 75% đơn hàng" /&gt;</code></pre>
+
+      <h3>Chart</h3><pre><code>const config = {
+  nhap: { label: "Nhập", color: "var(--chart-1)" },
+  xuat: { label: "Xuất", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
+&lt;ChartContainer config={config}&gt;
+  &lt;BarChart data={data}&gt;
+    &lt;Bar dataKey="nhap" fill="var(--color-nhap)" radius={4} /&gt;
+    &lt;Bar dataKey="xuat" fill="var(--color-xuat)" radius={4} /&gt;
+  &lt;/BarChart&gt;
+&lt;/ChartContainer&gt;</code></pre>
+    </section>
+
+    <section id="figma">
+      <h2>10. Figma ↔ Code</h2>
+      <p class="lead">Mỗi biến trong Figma có sẵn code syntax <code>var(--…)</code>, nên Dev Mode hiện đúng tên biến CSS.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Figma</th><th>CSS</th><th>Tailwind</th></tr>
+        <tr><td>Semantic / <code>primary</code></td><td><code>var(--primary)</code></td><td><code>bg-primary</code>, <code>text-primary</code></td></tr>
+        <tr><td>Global / <code>radius/lg</code></td><td><code>var(--radius-lg)</code></td><td><code>rounded-lg</code></td></tr>
+        <tr><td>Text style <code>Body/B2</code></td><td><code>var(--text-b2)</code></td><td><code>text-b2</code></td></tr>
+        <tr><td>Button, Variant=Outline, Size=sm</td><td></td><td><code>&lt;Button variant="outline" size="sm"&gt;</code></td></tr>
+        <tr><td>Mode Dark của collection Semantic</td><td><code>.dark</code></td><td>class <code>dark</code> trên <code>&lt;html&gt;</code></td></tr>
+      </table></div>
+
+      <h3>Icon</h3>
+      <p>Icon trong Figma là Lucide, trong code dùng <code>lucide-react</code>. Đổi tên sang PascalCase: <code>chevron-down</code> thành <code>ChevronDown</code>.</p><pre><code>import { House, CircleHelp, Trash2 } from "lucide-react";
+
+&lt;House className="size-4" /&gt;                     {/* Figma: Icon / Name=house */}
+&lt;Trash2 className="size-4 text-destructive" /&gt;   {/* Figma: Icon / Name=trash-2 */}</code></pre>
+      <p class="lead">Lucide đã đổi tên vài icon, ví dụ <code>circle-help</code> nay là <code>circle-question-mark</code>. Plugin giữ tên cũ để không hỏng instance; cả hai tên đều import được từ <code>lucide-react</code> 1.91.0.</p>
+
+      <h3>Component</h3>
+      <p class="lead">Mục ghi "Tự dựng" không có sẵn trong shadcn: ghép từ các component nêu bên cạnh.</p>
+      <div class="table-wrap"><table id="comp-table"><tr><th>Figma</th><th>Trong code</th><th>Properties trong Figma</th></tr></table></div>
+    </section>
+
+    <section id="review">
+      <h2>11. Checklist review PR</h2>
+      <ul>
+        <li>Không có hex, <code>rgb()</code> hay màu mặc định Tailwind mới, trừ logo và hình minh hoạ.</li>
+        <li>Mỗi nền <code>bg-X</code> đi với đúng <code>text-X-foreground</code>.</li>
+        <li>Chữ dùng thang ở mục 7, không có <code>text-[…px]</code>.</li>
+        <li><code>cn()</code> đã khai báo thang chữ (mục 1, bước 4).</li>
+        <li>Nút và ô nhập cao 40px; nút chỉ có icon có <code>aria-label</code>.</li>
+        <li>Giữ <code>focus-visible:ring-ring/50</code>, focus nhìn thấy được khi dùng bàn phím.</li>
+        <li>Đã xem ở cả Light và Dark, cả mobile và desktop.</li>
+      </ul>
+    </section>
+
+    <section id="file">
+      <h2>12. File &amp; build</h2>
+      <div class="table-wrap"><table>
+        <tr><th>File</th><th>Dùng cho</th></tr>
+        <tr><td><code>globals.css</code></td><td>Token Tailwind v4 + shadcn. Copy vào <code>app/globals.css</code></td></tr>
+        <tr><td><code>na-studio-variables-dtcg.json</code></td><td>Chuẩn W3C DTCG, dùng với Style Dictionary cho iOS, Android, React Native</td></tr>
+        <tr><td><code>na-studio-tokens-studio.json</code></td><td>Tokens Studio for Figma</td></tr>
+        <tr><td><code>src/engine.js</code></td><td>Nguồn duy nhất: sửa màu, thang chữ, bo góc tại đây</td></tr>
+        <tr><td><code>AGENTS.md</code></td><td>Cho AI coding agent (Claude Code, Cursor, Codex…): luật dùng token, bảng màu, code mẫu. Copy vào thư mục gốc của repo app</td></tr>
+        <tr><td><code>CLAUDE.md</code>, <code>.cursor/</code>, <code>.agents/</code></td><td>Adapter cho Claude Code, Cursor, Antigravity, cùng trỏ về <code>AGENTS.md</code>. Cách copy sang repo app: xem <code>README.md</code></td></tr>
+        <tr><td><code>huong-dan.html</code></td><td><a href="index.html">Hướng dẫn cho designer</a>: cài plugin, chọn preset, Apply</td></tr>
+      </table></div><pre><code>node build.js                                        # preset mặc định
+node build.js --preset b0ii002 --brand "SellPilot"   # preset và tên brand khác
+node scripts/lucide.js                               # cập nhật icon, sau đó chạy lại node build.js</code></pre>
+      <p class="lead">Không sửa tay <code>globals.css</code>: lần build sau sẽ ghi đè. Cần token mới thì thêm vào <code>src/engine.js</code>, build lại, rồi Apply trong plugin để Figma có cùng biến.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/**
+ * Na Studio. Design System Foundation — engine dùng chung (Node build + Figma plugin UI + trình duyệt)
+ *
+ * Đặt tên theo shadcn/ui theming: background / foreground, card, popover, primary, secondary,
+ * muted, accent, destructive, border, input, ring, chart-1..5, sidebar-*  + --radius.
+ * https://ui.shadcn.com/docs/theming
+ *
+ * Preset = tổ hợp lựa chọn (base color, theme, chart, heading font, font, radius)
+ * được nén thành mã ngắn base62, ví dụ "a1b2C3" — giống ui.shadcn.com/create?preset=...
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.IhubTokens = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /* 1. PALETTES (hex sRGB, thang 50..950 kiểu Tailwind)                 */
+  /* ------------------------------------------------------------------ */
+  const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+  const P = (s) => s.split(' ').reduce((o, hex, i) => ((o[STEPS[i]] = '#' + hex), o), {});
+
+  const PALETTES = {
+    // brand ihubTech — primary/500 = #0D69B3 (highlight dashboard)
+    ihub:    P('EFF7FD D8EBF9 B6D8F3 84BDEB 4598DA 0D69B3 0A5A99 084978 06365A 03243C 021729'),
+    // xanh lá theo dashboard mẫu — 500 = cột chart, 800 = banner / đường Revenue, 100 = nền icon
+    fresh:   P('F0FAF4 E4F5EB C6EBD4 93DBAF 5BCB87 2DC16B 169A4F 137A40 10542F 0C4526 06281A'),
+    // base colors
+    neutral: P('FAFAFA F5F5F5 E5E5E5 D4D4D4 A3A3A3 737373 525252 404040 262626 171717 0A0A0A'),
+    zinc:    P('FAFAFA F4F4F5 E4E4E7 D4D4D8 A1A1AA 71717A 52525B 3F3F46 27272A 18181B 09090B'),
+    slate:   P('F8FAFC F1F5F9 E2E8F0 CBD5E1 94A3B8 64748B 475569 334155 1E293B 0F172A 020617'),
+    gray:    P('F9FAFB F3F4F6 E5E7EB D1D5DB 9CA3AF 6B7280 4B5563 374151 1F2937 111827 030712'),
+    stone:   P('FAFAF9 F5F5F4 E7E5E4 D6D3D1 A8A29E 78716C 57534E 44403C 292524 1C1917 0C0A09'),
+    // accent colors
+    red:     P('FEF2F2 FEE2E2 FECACA FCA5A5 F87171 EF4444 DC2626 B91C1C 991B1B 7F1D1D 450A0A'),
+    orange:  P('FFF7ED FFEDD5 FED7AA FDBA74 FB923C F97316 EA580C C2410C 9A3412 7C2D12 431407'),
+    amber:   P('FFFBEB FEF3C7 FDE68A FCD34D FBBF24 F59E0B D97706 B45309 92400E 78350F 451A03'),
+    yellow:  P('FEFCE8 FEF9C3 FEF08A FDE047 FACC15 EAB308 CA8A04 A16207 854D0E 713F12 422006'),
+    lime:    P('F7FEE7 ECFCCB D9F99D BEF264 A3E635 84CC16 65A30D 4D7C0F 3F6212 365314 1A2E05'),
+    green:   P('F0FDF4 DCFCE7 BBF7D0 86EFAC 4ADE80 22C55E 16A34A 15803D 166534 14532D 052E16'),
+    emerald: P('ECFDF5 D1FAE5 A7F3D0 6EE7B7 34D399 10B981 059669 047857 065F46 064E3B 022C22'),
+    teal:    P('F0FDFA CCFBF1 99F6E4 5EEAD4 2DD4BF 14B8A6 0D9488 0F766E 115E59 134E4A 042F2E'),
+    cyan:    P('ECFEFF CFFAFE A5F3FC 67E8F9 22D3EE 06B6D4 0891B2 0E7490 155E75 164E63 083344'),
+    sky:     P('F0F9FF E0F2FE BAE6FD 7DD3FC 38BDF8 0EA5E9 0284C7 0369A1 075985 0C4A6E 082F49'),
+    blue:    P('EFF6FF DBEAFE BFDBFE 93C5FD 60A5FA 3B82F6 2563EB 1D4ED8 1E40AF 1E3A8A 172554'),
+    indigo:  P('EEF2FF E0E7FF C7D2FE A5B4FC 818CF8 6366F1 4F46E5 4338CA 3730A3 312E81 1E1B4B'),
+    violet:  P('F5F3FF EDE9FE DDD6FE C4B5FD A78BFA 8B5CF6 7C3AED 6D28D9 5B21B6 4C1D95 2E1065'),
+    purple:  P('FAF5FF F3E8FF E9D5FF D8B4FE C084FC A855F7 9333EA 7E22CE 6B21A8 581C87 3B0764'),
+    fuchsia: P('FDF4FF FAE8FF F5D0FE F0ABFC E879F9 D946EF C026D3 A21CAF 86198F 701A75 4A044E'),
+    pink:    P('FDF2F8 FCE7F3 FBCFE8 F9A8D4 F472B6 EC4899 DB2777 BE185D 9D174D 831843 500724'),
+    rose:    P('FFF1F2 FFE4E6 FECDD3 FDA4AF FB7185 F43F5E E11D48 BE123C 9F1239 881337 4C0519'),
+  };
+
+  // bậc trung gian cho base color: dark mode cần nhiều lớp nền hơn thang Tailwind
+  const mix = (a, b) => '#' + [1, 3, 5].map((i) => Math.round((parseInt(a.substr(i, 2), 16) + parseInt(b.substr(i, 2), 16)) / 2)
+    .toString(16).padStart(2, '0')).join('').toUpperCase();
+  for (const id of ['neutral', 'zinc', 'slate', 'gray', 'stone']) {
+    const p = PALETTES[id];
+    for (const [step, x, y] of [['350', '300', '400'], ['750', '700', '800'], ['850', '800', '900'], ['925', '900', '950']]) p[step] = mix(p[x], p[y]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 2. OPTIONS — thứ tự KHÔNG được đổi (mã preset dựa vào index)        */
+  /*    pal: palette của theme nếu khác id                               */
+  /*    Thêm lựa chọn mới -> chỉ append vào cuối mảng.                   */
+  /* ------------------------------------------------------------------ */
+  const BASE_COLORS = ['neutral', 'zinc', 'slate', 'gray', 'stone'];
+
+  // light/dark: step dùng cho primary ở từng mode. 'base' = primary lấy chính base color (shadcn mặc định)
+  const THEMES = [
+    { id: 'ihub',    label: 'ihubTech', light: '500', dark: '400' },
+    { id: 'base',    label: 'Base',     light: '900', dark: '200' },
+    { id: 'blue',    label: 'Blue',     light: '600', dark: '500' },
+    { id: 'sky',     label: 'Sky',      light: '600', dark: '400' },
+    { id: 'cyan',    label: 'Cyan',     light: '700', dark: '500' },
+    { id: 'teal',    label: 'Teal',     light: '600', dark: '500' },
+    { id: 'emerald', label: 'Emerald',  light: '600', dark: '500' },
+    { id: 'green',   label: 'Green',    light: '600', dark: '500' },
+    { id: 'lime',    label: 'Lime',     light: '500', dark: '400' },
+    { id: 'amber',   label: 'Amber',    light: '500', dark: '400' },
+    { id: 'orange',  label: 'Orange',   light: '600', dark: '500' },
+    { id: 'red',     label: 'Red',      light: '600', dark: '500' },
+    { id: 'rose',    label: 'Rose',     light: '600', dark: '500' },
+    { id: 'pink',    label: 'Pink',     light: '600', dark: '500' },
+    { id: 'fuchsia', label: 'Fuchsia',  light: '600', dark: '500' },
+    { id: 'purple',  label: 'Purple',   light: '600', dark: '500' },
+    { id: 'violet',  label: 'Violet',   light: '600', dark: '500' },
+    { id: 'indigo',  label: 'Indigo',   light: '600', dark: '500' },
+    { id: 'fresh',   label: 'Fresh Green',  light: '600', dark: '500' },
+    { id: 'forest',  label: 'Forest Green', light: '800', dark: '400', pal: 'fresh' },
+  ];
+
+  // 'multi' = bảng màu chart mặc định của shadcn; còn lại: 1 hue, 5 sắc độ
+  const CHART_COLORS = ['multi', 'ihub', 'blue', 'sky', 'cyan', 'teal', 'emerald', 'green', 'lime',
+    'amber', 'orange', 'red', 'rose', 'pink', 'purple', 'violet', 'indigo', 'base', 'fresh'];
+
+  const FONTS = [
+    { id: 'bt-beau-sans',   label: 'BT Beau Sans',   stack: '"BT Beau Sans", ui-sans-serif, system-ui, sans-serif', google: null },
+    { id: 'inter',          label: 'Inter',          stack: '"Inter", ui-sans-serif, system-ui, sans-serif', google: 'Inter:wght@400;500;600;700' },
+    { id: 'be-vietnam-pro', label: 'Be Vietnam Pro', stack: '"Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif', google: 'Be+Vietnam+Pro:wght@400;500;600;700' },
+    { id: 'noto-sans',      label: 'Noto Sans',      stack: '"Noto Sans", ui-sans-serif, system-ui, sans-serif', google: 'Noto+Sans:wght@400;500;600;700' },
+    { id: 'geist',          label: 'Geist',          stack: '"Geist", ui-sans-serif, system-ui, sans-serif', google: 'Geist:wght@400;500;600;700' },
+    { id: 'roboto',         label: 'Roboto',         stack: '"Roboto", ui-sans-serif, system-ui, sans-serif', google: 'Roboto:wght@400;500;700' },
+    { id: 'manrope',        label: 'Manrope',        stack: '"Manrope", ui-sans-serif, system-ui, sans-serif', google: 'Manrope:wght@400;500;600;700' },
+    { id: 'plus-jakarta',   label: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif', google: 'Plus+Jakarta+Sans:wght@400;500;600;700' },
+    { id: 'eb-garamond',    label: 'EB Garamond',    stack: '"EB Garamond", ui-serif, Georgia, serif', google: 'EB+Garamond:wght@400;500;600;700' },
+    { id: 'lora',           label: 'Lora',           stack: '"Lora", ui-serif, Georgia, serif', google: 'Lora:wght@400;500;600;700' },
+    { id: 'jetbrains-mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace', google: 'JetBrains+Mono:wght@400;500;700' },
+  ];
+  // heading: index 0 = "inherit" (dùng chung font body), sau đó là FONTS
+  const HEADING_FONTS = [{ id: 'inherit', label: 'Inherit' }].concat(FONTS);
+
+  // --radius gốc (rem). Scale sm..4xl tính theo hệ số giống shadcn
+  const RADII = [
+    { id: 'none',    label: 'None',    rem: 0 },
+    { id: 'small',   label: 'Small',   rem: 0.375 },
+    { id: 'default', label: 'Default', rem: 0.625 },
+    { id: 'medium',  label: 'Medium',  rem: 0.875 },
+    { id: 'large',   label: 'Large',   rem: 1.25 },
+  ];
+  const RADIUS_SCALE = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, '2xl': 1.8, '3xl': 2.2, '4xl': 2.6 };
+
+  // Thứ tự field trong mã preset (mixed radix). Append-only.
+  const FIELDS = [
+    { key: 'baseColor',   label: 'Base Color',  options: BASE_COLORS.map((id) => ({ id, label: cap(id) })) },
+    { key: 'theme',       label: 'Theme',       options: THEMES },
+    { key: 'chartColor',  label: 'Chart Color', options: CHART_COLORS.map((id) => ({ id, label: id === 'multi' ? 'Multi' : id === 'ihub' ? 'ihubTech' : id === 'fresh' ? 'Fresh Green' : cap(id) })) },
+    { key: 'headingFont', label: 'Heading',     options: HEADING_FONTS },
+    { key: 'font',        label: 'Font',        options: FONTS },
+    { key: 'radius',      label: 'Radius',      options: RADII },
+  ];
+
+  const DEFAULT_PRESET = { baseColor: 'neutral', theme: 'ihub', chartColor: 'ihub', headingFont: 'inherit', font: 'bt-beau-sans', radius: 'default' };
+
+  // Bộ màu: chọn một lần Base Color + Theme + Chart Color. Font và Radius giữ nguyên.
+  // Không nằm trong mã preset (mã đã ghi 3 field kia) -> thêm / sắp xếp tự do.
+  const COLOR_SETS = [
+    { id: 'ihub',    label: 'ihubTech',     group: 'Xanh dương', preset: { baseColor: 'neutral', theme: 'ihub',    chartColor: 'ihub' } },
+    { id: 'fresh',   label: 'Fresh Green',  group: 'Xanh lá',    preset: { baseColor: 'neutral', theme: 'fresh',   chartColor: 'fresh' } },
+    { id: 'forest',  label: 'Forest Green', group: 'Xanh lá',    preset: { baseColor: 'neutral', theme: 'forest',  chartColor: 'fresh' } },
+    { id: 'emerald', label: 'Emerald',      group: 'Xanh lá',    preset: { baseColor: 'neutral', theme: 'emerald', chartColor: 'emerald' } },
+    { id: 'teal',    label: 'Teal',         group: 'Xanh lá',    preset: { baseColor: 'neutral', theme: 'teal',    chartColor: 'teal' } },
+  ];
+  function colorSetOf(preset) {
+    return COLOR_SETS.find((s) => Object.keys(s.preset).every((k) => s.preset[k] === preset[k])) || null;
+  }
+
+  // Tên brand hiện trong component Figma, preview và tiêu đề file xuất ra. Không nằm trong mã preset.
+  const DEFAULT_BRAND = 'Na Studio';
+  function normalizeBrand(v) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim() || DEFAULT_BRAND;
+  }
+  function brandSlug(v) {
+    return normalizeBrand(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'brand';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3. PRESET CODE  —  index các field -> số nguyên -> base62           */
+  /* ------------------------------------------------------------------ */
+  // 'a': mixed radix theo số lựa chọn LÚC PHÁT HÀNH (đóng băng bên dưới) -> mã cũ luôn mở đúng.
+  // 'b': mỗi field 1 ký tự base62 (tối đa 62 lựa chọn) -> dùng khi có lựa chọn thêm sau này.
+  const RADIX_A = [5, 18, 18, 12, 11, 5];
+  const B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  function normalize(preset) {
+    const out = {};
+    for (const f of FIELDS) {
+      const want = preset && preset[f.key];
+      out[f.key] = f.options.some((o) => o.id === want) ? want : DEFAULT_PRESET[f.key];
+    }
+    return out;
+  }
+
+  function encodePreset(preset) {
+    const p = normalize(preset);
+    const idx = FIELDS.map((f) => f.options.findIndex((o) => o.id === p[f.key]));
+    if (idx.some((v, i) => !(v < RADIX_A[i]))) return 'b' + idx.map((v) => B62[v]).join('');
+    let n = 0;
+    for (let i = idx.length - 1; i >= 0; i--) n = n * RADIX_A[i] + idx[i];
+    let s = '';
+    do { s = B62[n % 62] + s; n = Math.floor(n / 62); } while (n > 0);
+    return 'a' + s;
+  }
+
+  // trả về preset hoặc null nếu mã không hợp lệ. Chấp nhận "--preset xxx", URL "?preset=xxx"
+  function decodePreset(input) {
+    let code = String(input || '').trim();
+    const m = code.match(/preset[=\s]+([0-9A-Za-z]+)/);
+    if (m) code = m[1];
+    if (!/^[0-9A-Za-z]+$/.test(code) || code.length < 2) return null;
+    const out = {};
+    if (code[0] === 'b') {
+      if (code.length !== FIELDS.length + 1) return null;
+      for (let i = 0; i < FIELDS.length; i++) {
+        const o = FIELDS[i].options[B62.indexOf(code[i + 1])];
+        if (!o) return null;
+        out[FIELDS[i].key] = o.id;
+      }
+      return out;
+    }
+    if (code[0] !== 'a') return null;
+    let n = 0;
+    for (const ch of code.slice(1)) n = n * 62 + B62.indexOf(ch);
+    FIELDS.forEach((f, i) => {
+      out[f.key] = f.options[n % RADIX_A[i]].id;
+      n = Math.floor(n / RADIX_A[i]);
+    });
+    return n === 0 ? out : null;
+  }
+
+  function shufflePreset(rand) {
+    const r = rand || Math.random;
+    const out = {};
+    for (const f of FIELDS) out[f.key] = f.options[Math.floor(r() * f.options.length)].id;
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 4. COLOR MATH  (hex <-> sRGB <-> OKLCH, contrast)                   */
+  /* ------------------------------------------------------------------ */
+  function hexToRgb(hex) {
+    const h = String(hex).replace('#', '');
+    return {
+      r: parseInt(h.slice(0, 2), 16) / 255,
+      g: parseInt(h.slice(2, 4), 16) / 255,
+      b: parseInt(h.slice(4, 6), 16) / 255,
+      a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1,
+    };
+  }
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+  function hexToOklch(hex) {
+    const { r, g, b, a } = hexToRgb(hex);
+    const R = lin(r), G = lin(g), B = lin(b);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    const C = Math.sqrt(A * A + Bb * Bb);
+    let H = (Math.atan2(Bb, A) * 180) / Math.PI;
+    if (H < 0) H += 360;
+    return { l: L, c: C, h: C < 0.002 ? 0 : H, a };
+  }
+
+  function oklchCss(hex) {
+    const { l, c, h, a } = hexToOklch(hex);
+    const r = (x, d) => +x.toFixed(d);
+    const body = c < 0.002 ? `${r(l, 3)} 0 0` : `${r(l, 3)} ${r(c, 3)} ${r(h, 3)}`;
+    return a < 1 ? `oklch(${body} / ${Math.round(a * 100)}%)` : `oklch(${body})`;
+  }
+
+  function luminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  }
+  function contrast(a, b) {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 5. RESOLVE  —  preset -> token tree                                 */
+  /*    ref "color.blue.500" | "color.white" | raw "#FFFFFF1A"           */
+  /* ------------------------------------------------------------------ */
+  const WHITE = '#FFFFFF', BLACK = '#000000';
+
+  function resolve(input) {
+    const p = normalize(input);
+    const base = p.baseColor;
+    const theme = THEMES.find((t) => t.id === p.theme);
+    const themePal = theme.id === 'base' ? base : theme.pal || theme.id;
+
+    const ref = (pal, step) => `color.${pal}.${step}`;
+    const primaryL = ref(themePal, theme.light);
+    const primaryD = ref(themePal, theme.dark);
+    // foreground cho nền primary: chọn trắng hoặc base-950 tùy độ tương phản
+    const onColor = (pal, step, min) => {
+      const bg = PALETTES[pal][step];
+      return contrast(bg, WHITE) >= (min || 3) ? ref(base, '50') : ref(base, '950');
+    };
+
+    // chart-1..5
+    let chartL, chartD;
+    if (p.chartColor === 'multi') {
+      chartL = [ref('orange', '600'), ref('teal', '600'), ref('cyan', '900'), ref('amber', '400'), ref('amber', '500')];
+      chartD = [ref('blue', '700'), ref('emerald', '500'), ref('amber', '500'), ref('purple', '500'), ref('rose', '500')];
+    } else {
+      const cp = p.chartColor === 'base' ? base : p.chartColor;
+      // fresh: chart-1 = cột xanh tươi, chart-2 = đường xanh đậm (như dashboard mẫu)
+      chartL = (cp === 'fresh' ? ['500', '800', '300', '600', '200'] : ['300', '500', '600', '700', '800']).map((s) => ref(cp, s));
+      chartD = (cp === 'fresh' ? ['500', '200', '600', '300', '100'] : ['400', '200', '500', '300', '100']).map((s) => ref(cp, s));   // đủ sáng trên card tối
+    }
+
+    // nền nhạt + chữ đậm cùng màu: nhãn trạng thái, ô icon
+    const soft = (bg, fg) => {
+      const o = {};
+      for (const [k, pal] of [['primary', themePal], ['success', 'green'], ['warning', 'amber'], ['info', 'indigo'], ['destructive', 'red']]) {
+        // ihub / fresh: bậc 900 gần trùng màu card tối, lấy bậc sáng hơn
+        const step = bg === '900' ? { ihub: '700', fresh: '800' }[pal] || bg : bg;
+        o[k + '-soft'] = ref(pal, step); o[k + '-soft-foreground'] = ref(pal, fg);
+      }
+      return o;
+    };
+
+    const light = {
+      'background': 'color.white',
+      'foreground': ref(base, '950'),
+      'card': 'color.white',
+      'card-foreground': ref(base, '950'),
+      'popover': 'color.white',
+      'popover-foreground': ref(base, '950'),
+      'primary': primaryL,
+      'primary-foreground': theme.id === 'base' ? ref(base, '50') : onColor(themePal, theme.light),
+      'secondary': ref(base, '100'),
+      'secondary-foreground': ref(base, '900'),
+      'muted': ref(base, '100'),
+      'muted-foreground': ref(base, '500'),
+      'accent': ref(base, '100'),
+      'accent-foreground': ref(base, '900'),
+      'destructive': ref('red', '600'),
+      'success': ref('green', '600'),
+      'success-foreground': 'color.white',
+      'warning': ref('amber', '500'),
+      'warning-foreground': ref(base, '950'),
+      ...soft('100', '800'),
+      'border': ref(base, '200'),
+      'input': ref(base, '200'),
+      'ring': theme.id === 'base' ? ref(base, '400') : ref(themePal, '400'),
+      'chart-1': chartL[0], 'chart-2': chartL[1], 'chart-3': chartL[2], 'chart-4': chartL[3], 'chart-5': chartL[4],
+      'sidebar': ref(base, '50'),
+      'sidebar-foreground': ref(base, '950'),
+      'sidebar-primary': primaryL,
+      'sidebar-primary-foreground': theme.id === 'base' ? ref(base, '50') : onColor(themePal, theme.light),
+      'sidebar-accent': ref(base, '100'),
+      'sidebar-accent-foreground': ref(base, '900'),
+      'sidebar-border': ref(base, '200'),
+      'sidebar-ring': theme.id === 'base' ? ref(base, '400') : ref(themePal, '400'),
+    };
+
+    // dark: phân lớp bằng độ sáng, sidebar < background < card < popover < accent; viền trắng 16% để mép card rõ
+    const dark = {
+      'background': ref(base, '925'),
+      'foreground': ref(base, '50'),
+      'card': ref(base, '850'),
+      'card-foreground': ref(base, '50'),
+      'popover': ref(base, '800'),
+      'popover-foreground': ref(base, '50'),
+      'primary': primaryD,
+      'primary-foreground': theme.id === 'base' ? ref(base, '900') : onColor(themePal, theme.dark, 4.5),
+      'secondary': ref(base, '750'),
+      'secondary-foreground': ref(base, '50'),
+      'muted': ref(base, '750'),
+      'muted-foreground': ref(base, '350'),
+      'accent': ref(base, '750'),
+      'accent-foreground': ref(base, '50'),
+      'destructive': ref('red', '500'),
+      'success': ref('green', '500'),
+      'success-foreground': ref(base, '950'),
+      'warning': ref('amber', '400'),
+      'warning-foreground': ref(base, '950'),
+      ...soft('900', '200'),
+      'border': '#FFFFFF29',          // white / 16%
+      'input': '#FFFFFF3D',           // white / 24%
+      'ring': theme.id === 'base' ? ref(base, '400') : ref(themePal, '400'),
+      'chart-1': chartD[0], 'chart-2': chartD[1], 'chart-3': chartD[2], 'chart-4': chartD[3], 'chart-5': chartD[4],
+      'sidebar': ref(base, '950'),
+      'sidebar-foreground': ref(base, '300'),
+      'sidebar-primary': theme.id === 'base' ? ref('blue', '700') : primaryD,
+      'sidebar-primary-foreground': theme.id === 'base' ? ref(base, '50') : onColor(themePal, theme.dark, 4.5),
+      'sidebar-accent': ref(base, '800'),
+      'sidebar-accent-foreground': ref(base, '50'),
+      'sidebar-border': '#FFFFFF1F',
+      'sidebar-ring': theme.id === 'base' ? ref(base, '400') : ref(themePal, '400'),
+    };
+
+    // primitives: chỉ giữ các palette thực sự được tham chiếu
+    const used = new Set();
+    for (const v of Object.values(light).concat(Object.values(dark))) {
+      const mm = /^color\.([a-z]+)\.\d+$/.exec(v);
+      if (mm) used.add(mm[1]);
+    }
+    const colors = { white: WHITE, black: BLACK };
+    for (const pal of Object.keys(PALETTES)) if (used.has(pal)) colors[pal] = PALETTES[pal];
+
+    const radiusDef = RADII.find((r) => r.id === p.radius);
+    const radius = { base: radiusDef.rem };
+    for (const k in RADIUS_SCALE) radius[k] = +(radiusDef.rem * RADIUS_SCALE[k]).toFixed(4);
+
+    const font = FONTS.find((f) => f.id === p.font);
+    const heading = p.headingFont === 'inherit' ? font : FONTS.find((f) => f.id === p.headingFont);
+
+    return { preset: p, code: encodePreset(p), colors, light, dark, radius, fonts: { sans: font, heading } };
+  }
+
+  function lookup(tokens, value) {
+    if (value.charAt(0) === '#') return value;
+    const parts = value.split('.');            // color.blue.500 | color.white
+    return parts.length === 2 ? tokens.colors[parts[1]] : tokens.colors[parts[1]][parts[2]];
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 6. TYPOGRAPHY (giữ thang cũ của ihubTech, đặt tên kiểu Tailwind)     */
+  /* ------------------------------------------------------------------ */
+  // [tailwind name, figma style name, weight, size px, line px, heading?]
+  const TYPE_SCALE = [
+    ['h1', 'Heading/H1', 700, 48, 58, true],
+    ['h2', 'Heading/H2', 700, 40, 48, true],
+    ['h3', 'Heading/H3', 700, 32, 38, true],
+    ['h5', 'Heading/H5', 700, 24, 28, true],
+    ['s1', 'Subtitle/S1', 500, 18, 28, false],
+    ['s2', 'Subtitle/S2', 500, 16, 24, false],
+    ['b1', 'Body/B1', 400, 16, 24, false],
+    ['b2', 'Body/B2', 400, 14, 20, false],
+    ['b3', 'Body/B3', 400, 12, 16, false],
+    ['b4', 'Body/B4', 400, 10, 14, false],
+    ['label-giant', 'Label/Giant', 700, 18, 24, false],
+    ['label-large', 'Label/Large', 700, 16, 20, false],
+    ['label-medium', 'Label/Medium', 700, 14, 16, false],
+    ['label-small', 'Label/Small', 700, 12, 16, false],
+    ['label-tiny', 'Label/Tiny', 700, 10, 12, false],
+  ];
+  const WEIGHT_NAME = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+  const rem = (px) => +(px / 16).toFixed(4) + 'rem';
+
+  /* ------------------------------------------------------------------ */
+  /* 7. OUTPUT — Tailwind v4 globals.css (shadcn layout)                 */
+  /* ------------------------------------------------------------------ */
+  function toCss(input, brand) {
+    const t = resolve(input);
+    const css = (v) => oklchCss(lookup(t, v));
+    const block = (obj) => Object.keys(obj).map((k) => `  --${k}: ${css(obj[k])};`).join('\n');
+    const names = Object.keys(t.light);
+    const fontImports = [t.fonts.sans, t.fonts.heading].filter((f, i, a) => f.google && a.indexOf(f) === i)
+      .map((f) => `@import url("https://fonts.googleapis.com/css2?family=${f.google}&display=swap");`);
+
+    return [
+      `/* ${normalizeBrand(brand).replace(/\*\//g, '* /')}. Design System Foundation — preset ${t.code}`,
+      ` * Tailwind CSS v4 + shadcn/ui theming. Sinh tự động bởi build.js — đừng sửa tay. */`,
+      ...fontImports,
+      `@import "tailwindcss";`,
+      `@import "tw-animate-css";`,
+      ``,
+      `@custom-variant dark (&:is(.dark *));`,
+      ``,
+      `:root {`,
+      `  --radius: ${t.radius.base}rem;`,
+      block(t.light),
+      `}`,
+      ``,
+      `.dark {`,
+      block(t.dark),
+      `}`,
+      ``,
+      `@theme inline {`,
+      ...names.map((k) => `  --color-${k}: var(--${k});`),
+      ``,
+      ...Object.keys(RADIUS_SCALE).map((k) => `  --radius-${k}: ${RADIUS_SCALE[k] === 1 ? 'var(--radius)' : `calc(var(--radius) * ${RADIUS_SCALE[k]})`};`),
+      `}`,
+      ``,
+      `@theme {`,
+      `  --font-sans: ${t.fonts.sans.stack};`,
+      `  --font-heading: ${t.fonts.heading.stack};`,
+      ``,
+      `  /* text-h1 … text-label-tiny  (size / line-height / weight) */`,
+      ...TYPE_SCALE.map(([n, , w, s, l]) =>
+        `  --text-${n}: ${rem(s)};\n  --text-${n}--line-height: ${rem(l)};\n  --text-${n}--font-weight: ${w};`),
+      `}`,
+      ``,
+      `@layer base {`,
+      `  * {`,
+      `    @apply border-border outline-ring/50;`,
+      `  }`,
+      `  body {`,
+      `    @apply bg-background font-sans text-foreground;`,
+      `  }`,
+      `  h1, h2, h3, h4, h5, h6 {`,
+      `    @apply font-heading;`,
+      `  }`,
+      `}`,
+      ``,
+    ].join('\n');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 8. OUTPUT — Figma payload (plugin code.js)                          */
+  /* ------------------------------------------------------------------ */
+  function toFigma(input, brand) {
+    const t = resolve(input);
+    const primitives = {};
+    for (const pal in t.colors) {
+      if (typeof t.colors[pal] === 'string') primitives[`color/${pal}`] = { kind: 'COLOR', value: t.colors[pal], css: `--color-${pal}` };
+      else for (const s in t.colors[pal]) primitives[`color/${pal}/${s}`] = { kind: 'COLOR', value: t.colors[pal][s], css: `--color-${pal}-${s}` };
+    }
+    primitives['radius/base'] = { kind: 'FLOAT', value: t.radius.base * 16, css: '--radius', scope: 'CORNER_RADIUS' };
+    for (const k in RADIUS_SCALE) primitives[`radius/${k}`] = { kind: 'FLOAT', value: t.radius[k] * 16, css: `--radius-${k}`, scope: 'CORNER_RADIUS' };
+    primitives['font/sans'] = { kind: 'STRING', value: t.fonts.sans.label, css: '--font-sans', scope: 'FONT_FAMILY' };
+    primitives['font/heading'] = { kind: 'STRING', value: t.fonts.heading.label, css: '--font-heading', scope: 'FONT_FAMILY' };
+    for (const [n, , , s, l] of TYPE_SCALE) {
+      primitives[`text/${n}/size`] = { kind: 'FLOAT', value: s, css: `--text-${n}`, scope: 'FONT_SIZE' };
+      primitives[`text/${n}/line-height`] = { kind: 'FLOAT', value: l, css: `--text-${n}--line-height`, scope: 'LINE_HEIGHT' };
+    }
+
+    const toFig = (v) => (v.charAt(0) === '#' ? v : v.replace(/\./g, '/'));
+    const semantic = {};
+    for (const k in t.light) semantic[k] = { kind: 'COLOR', light: toFig(t.light[k]), dark: toFig(t.dark[k]), css: `--${k}` };
+
+    const textStyles = TYPE_SCALE.map(([n, name, w, s, l, isHeading]) => ({
+      name,
+      family: (isHeading ? t.fonts.heading : t.fonts.sans).label,
+      style: WEIGHT_NAME[w],
+      size: s, line: l,
+      sizeVar: `text/${n}/size`, lineVar: `text/${n}/line-height`,
+      familyVar: isHeading ? 'font/heading' : 'font/sans',
+      tailwind: `text-${n}`,
+    }));
+
+    return { code: t.code, brand: normalizeBrand(brand), primitives, semantic, textStyles };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 9. OUTPUT — Tokens Studio + W3C DTCG                                */
+  /* ------------------------------------------------------------------ */
+  function toTokenSets(input, dtcg) {
+    const t = resolve(input);
+    const V = dtcg ? '$value' : 'value', T = dtcg ? '$type' : 'type';
+    const tok = (type, value) => ({ [V]: value, [T]: type });
+    const aliasRoot = dtcg ? 'Global.' : '';
+    const val = (v) => (v.charAt(0) === '#' ? rgba(v) : `{${aliasRoot}${v}}`);
+    const rgba = (hex) => {
+      const c = hexToRgb(hex);
+      return c.a < 1 ? `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${+c.a.toFixed(2)})` : hex;
+    };
+
+    const color = {};
+    for (const pal in t.colors) {
+      if (typeof t.colors[pal] === 'string') color[pal] = tok('color', t.colors[pal]);
+      else { color[pal] = {}; for (const s in t.colors[pal]) color[pal][s] = tok('color', t.colors[pal][s]); }
+    }
+    const radius = { DEFAULT: tok(dtcg ? 'dimension' : 'borderRadius', `${t.radius.base * 16}px`) };
+    for (const k in RADIUS_SCALE) radius[k] = tok(dtcg ? 'dimension' : 'borderRadius', `${+(t.radius[k] * 16).toFixed(2)}px`);
+    const font = {
+      sans: tok(dtcg ? 'fontFamily' : 'fontFamilies', t.fonts.sans.label),
+      heading: tok(dtcg ? 'fontFamily' : 'fontFamilies', t.fonts.heading.label),
+    };
+    const text = {};
+    for (const [n, , w, s, l, isHeading] of TYPE_SCALE) {
+      text[n] = tok('typography', {
+        fontFamily: `{${aliasRoot}font.${isHeading ? 'heading' : 'sans'}}`,
+        fontWeight: dtcg ? w : WEIGHT_NAME[w],
+        fontSize: `${s}px`,
+        lineHeight: `${l}px`,
+        letterSpacing: dtcg ? '0px' : '0',
+      });
+    }
+    const mode = (m) => { const o = {}; for (const k in m) o[k] = tok('color', val(m[k])); return o; };
+
+    return { code: t.code, Global: { color, radius, font, text }, Light: mode(t.light), Dark: mode(t.dark) };
+  }
+
+  function toTokensStudio(input) {
+    const s = toTokenSets(input, false);
+    const theme = (id, name, set) => ({
+      id, name, group: 'Mode',
+      selectedTokenSets: { Global: 'source', [set]: 'enabled' },
+      $figmaCollectionId: null, $figmaModeId: null, $figmaVariableReferences: {}, $figmaStyleReferences: {},
+    });
+    return {
+      Global: s.Global, Light: s.Light, Dark: s.Dark,
+      $themes: [theme('light', 'Light', 'Light'), theme('dark', 'Dark', 'Dark')],
+      $metadata: { tokenSetOrder: ['Global', 'Light', 'Dark'], preset: s.code },
+    };
+  }
+
+  function toDtcg(input, brand) {
+    const s = toTokenSets(input, true);
+    return { $description: `${normalizeBrand(brand)}. Design System Foundation — preset ${s.code}`, Global: s.Global, Light: s.Light, Dark: s.Dark };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 10. COMPONENT CATALOG — thứ tự = thứ tự dựng trong Figma             */
+  /*     [nhóm, tên Figma, slug ui.shadcn.com/docs/components/<slug>, properties] */
+  /* ------------------------------------------------------------------ */
+  const COMPONENTS = [
+    ['Building blocks', 'Icon', null, 'Name: 207 icon Lucide hay dùng — dùng làm instance swap'],
+    ['Building blocks', 'Kbd', 'kbd', 'Key (text)'],
+    ['Building blocks', 'Menu Item', 'dropdown-menu', 'State: Default, Highlighted, Disabled · Label, Shortcut · Show icon, Show shortcut · Icon (swap)'],
+    ['Building blocks', 'Select Item', 'select', 'Selected: false/true · Highlighted: false/true · Label'],
+    ['Building blocks', 'Tabs Trigger', 'tabs', 'State: Active, Inactive · Label'],
+    ['Building blocks', 'Pagination Link', 'pagination', 'State: Default, Active · Label'],
+    ['Building blocks', 'Accordion Item', 'accordion', 'State: Closed, Open · Title, Content'],
+    ['Building blocks', 'Sidebar Menu Button', 'sidebar', 'State: Default, Active · Label · Icon (swap)'],
+    ['Building blocks', 'Radio Group Item', 'radio-group', 'Checked: false/true'],
+    ['Building blocks', 'Logo', 'sidebar', 'Variant: Full, Mark — logo tạm, thay logo thật tại đây thì mọi navbar đổi theo'],
+
+    ['Form', 'Button', 'button', 'Variant: Default, Secondary, Outline, Ghost, Destructive, Link · Size: default, sm, lg, icon · Label · Show icon · Icon (swap)'],
+    ['Form', 'Button Group', 'button-group', 'Nhóm Outline button liền khối'],
+    ['Form', 'Input', 'input', 'State: Default, Focus, Invalid, Disabled · Content: Placeholder, Value · Value'],
+    ['Form', 'Input Group', 'input-group', 'Icon + input + addon (Kbd)'],
+    ['Form', 'Input OTP', 'input-otp', '6 ô, 2 nhóm, ô đang nhập dùng --ring'],
+    ['Form', 'Textarea', 'textarea', 'State: Default, Focus, Disabled · Value'],
+    ['Form', 'Label', 'label', 'Text'],
+    ['Form', 'Checkbox', 'checkbox', 'Checked: false/true'],
+    ['Form', 'Radio Group', 'radio-group', '3 lựa chọn'],
+    ['Form', 'Switch', 'switch', 'Checked: false/true'],
+    ['Form', 'Slider', 'slider', 'Track muted, range primary'],
+    ['Form', 'Select Trigger', 'select', 'State: Default, Focus, Disabled · Value'],
+    ['Form', 'Select', 'select', 'Trigger (State, Value) + Content'],
+    ['Form', 'Native Select', 'native-select', 'Value'],
+    ['Form', 'Combobox', 'combobox', 'Trigger + danh sách có tìm kiếm'],
+    ['Form', 'Calendar', 'calendar', 'Tháng, ngày chọn = primary, hôm nay = accent'],
+    ['Form', 'Date Picker', 'date-picker', 'Trigger + Calendar'],
+    ['Form', 'Toggle', 'toggle', 'Variant: Default, Outline · Pressed: false/true'],
+    ['Form', 'Toggle Group', 'toggle-group', 'Bold / Italic / Underline'],
+    ['Form', 'Field', 'field', 'Orientation: Vertical, Horizontal · State: Default, Invalid · Label, Description'],
+    ['Form', 'Form', 'form', 'Field + Submit'],
+
+    ['Data display', 'Avatar', 'avatar', 'Size: default, sm, lg · Initials'],
+    ['Data display', 'Avatar Group', 'avatar', 'Avatar chồng nhau'],
+    ['Data display', 'Badge', 'badge', 'Variant: Default, Secondary, Outline, Destructive, Success, Warning · Label'],
+    ['Data display', 'Status Badge', 'badge', 'Tone: Success, Info, Warning, Destructive, Primary · Label · Show icon — nền nhạt, dùng --*-soft'],
+    ['Data display', 'Card', 'card', 'Title, Description · Show footer'],
+    ['Data display', 'Item', 'item', 'Variant: Default, Outline, Muted · Title, Description'],
+    ['Data display', 'Empty', 'empty', 'Title, Description'],
+    ['Data display', 'Table', 'table', 'Header / rows / footer / caption'],
+    ['Data display', 'Data Table', 'data-table', 'Filter, chọn dòng, sort, phân trang'],
+    ['Data display', 'Chart', 'chart', 'Bar chart dùng --chart-1, --chart-2'],
+    ['Data display', 'Carousel', 'carousel', 'Item + nút Previous / Next'],
+    ['Data display', 'Aspect Ratio', 'aspect-ratio', '16:9'],
+    ['Data display', 'Typography', 'typography', 'h1, h2, p, blockquote, list, inline code'],
+
+    ['Feedback', 'Alert', 'alert', 'Variant: Default, Destructive · Title, Description'],
+    ['Feedback', 'Toast', 'sonner', 'Variant: Default, Success, Error, Info · Title, Description'],
+    ['Feedback', 'Progress', 'progress', 'Value: 25, 50, 75, 100'],
+    ['Feedback', 'Skeleton', 'skeleton', 'Shape: Line, Circle, Card'],
+    ['Feedback', 'Spinner', 'spinner', 'Loader'],
+    ['Feedback', 'Tooltip', 'tooltip', 'Content'],
+
+    ['Overlay', 'Dialog', 'dialog', 'Title, Description'],
+    ['Overlay', 'Alert Dialog', 'alert-dialog', 'Title, Description'],
+    ['Overlay', 'Sheet', 'sheet', 'Side: Right'],
+    ['Overlay', 'Drawer', 'drawer', 'Bottom, có handle'],
+    ['Overlay', 'Popover', 'popover', 'Form nhỏ trong popover'],
+    ['Overlay', 'Hover Card', 'hover-card', 'Avatar + mô tả'],
+    ['Overlay', 'Dropdown Menu', 'dropdown-menu', 'Label, item, shortcut, separator'],
+    ['Overlay', 'Context Menu', 'context-menu', 'Vùng chuột phải + menu'],
+    ['Overlay', 'Menubar', 'menubar', 'File / Edit / View / Profiles'],
+    ['Overlay', 'Command', 'command', 'Tìm kiếm + nhóm lệnh'],
+
+    ['AI', 'Ask AI Button', 'button', 'State: Default, Hover, Active · Size: default, icon · Label — nút mở AI Sidebar'],
+    ['AI', 'AI Suggestion', 'item', 'State: Default, Hover · Title, Description · Icon (swap)'],
+    ['AI', 'AI Message', 'item', 'Role: User, Assistant · Message (User), Answer (Assistant)'],
+    ['AI', 'AI Composer', 'input-group', 'State: Empty, Typing, Generating · Value — ô nhập, chế độ, đính kèm, gửi / dừng'],
+    ['AI', 'AI Permission Group', 'accordion', 'Expanded: false/true · Title, Count · Icon (swap)'],
+    ['AI', 'AI Sidebar', 'sheet', 'State: Welcome, History, Conversation, Connect, Permissions — Sheet bên phải 400px'],
+
+    ['Navigation & layout', 'Navigation Bar Item', 'navigation-menu', 'State: Default, Hover, Active · Label · Show icon, Show badge, Show chevron · Icon (swap)'],
+    ['Navigation & layout', 'Navigation Bar', 'navigation-menu', 'Variant: Desktop, Mobile — top navbar của app: logo, chọn kho, menu, tìm kiếm, Ask AI, hỗ trợ, thông báo, avatar'],
+    ['Navigation & layout', 'Language Switch', 'tabs', 'Variant: Segmented, Dropdown · Current, Other'],
+    ['Navigation & layout', 'Website Navbar', 'navigation-menu', 'Layout: Centered, Right, Split, Menu, Spread, Left, Inline — navbar website full width 1440'],
+    ['Navigation & layout', 'Tabs', 'tabs', 'Tabs list + Card'],
+    ['Navigation & layout', 'Accordion', 'accordion', '3 Accordion Item'],
+    ['Navigation & layout', 'Collapsible', 'collapsible', 'Header + danh sách'],
+    ['Navigation & layout', 'Breadcrumb', 'breadcrumb', 'Home / … / trang hiện tại'],
+    ['Navigation & layout', 'Pagination', 'pagination', 'Previous, số trang, Next'],
+    ['Navigation & layout', 'Navigation Menu', 'navigation-menu', 'Trigger + panel nội dung'],
+    ['Navigation & layout', 'Sidebar', 'sidebar', 'Header, nhóm menu, footer user — dùng --sidebar-*'],
+    ['Navigation & layout', 'Separator', 'separator', 'Orientation: Horizontal, Vertical'],
+    ['Navigation & layout', 'Scroll Area', 'scroll-area', 'Danh sách có thanh cuộn'],
+    ['Navigation & layout', 'Resizable', 'resizable', '3 panel + handle'],
+  ].map(([group, name, slug, props]) => ({ group, name, slug, props,
+    url: slug ? 'https://ui.shadcn.com/docs/components/' + slug : 'https://lucide.dev/icons' }));
+
+  /* ------------------------------------------------------------------ */
+  /* 11. OUTPUT — AGENTS.md (build.js và nút Get Code của plugin dùng chung)
+   *  doc = { text, use } do build.js dựng từ docs/agents.template.md + docs/dev.template.html;
+   *  ở đây chỉ điền phần phụ thuộc preset / brand.
+   *  toAgentsMd: một file tự đủ cho repo app (plugin). toAgentsFiles: lõi + docs/ai/* cho repo này. */
+  function fillAgents(input, brand, doc, keep, drop) {
+    const t = resolve(input);
+    const cls = (k) => (/(^|-)foreground$/.test(k) ? 'text-' : /(^|-)border$|^input$/.test(k) ? 'border-' : /(^|-)ring$/.test(k) ? 'ring-' : 'bg-') + k;
+    const rows = Object.keys(t.light).map((k) => `| \`${cls(k)}\` | ${lookup(t, t.light[k])} | ${lookup(t, t.dark[k])} | ${doc.use[k] ||
+      (/-soft-foreground$/.test(k) ? 'Chữ trên ' + k.replace('-foreground', '') : '')} |`);
+    const fill = {
+      BRAND: normalizeBrand(brand), PRESET: t.code,
+      FONT: t.fonts.sans.label + (t.fonts.heading.id === t.fonts.sans.id ? '' : ', ' + t.fonts.heading.label),
+      COLORS: ['| Class | Light | Dark | Dùng cho |', '| --- | --- | --- | --- |'].concat(rows).join('\n'),
+    };
+    return doc.text
+      .replace(new RegExp('\\{\\{#' + drop + '\\}\\}\\n[\\s\\S]*?\\{\\{/' + drop + '\\}\\}\\n', 'g'), '')
+      .replace(new RegExp('\\{\\{[#/]' + keep + '\\}\\}\\n', 'g'), '')
+      .replace(/\{\{([A-Z]+)\}\}/g, (m, k) => fill[k]);
+  }
+  const AGENTS_FILE = /<!-- FILE: (\S+) -->\n/;
+  function toAgentsMd(input, brand, doc) {
+    return fillAgents(input, brand, doc, 'APP', 'REPO').split(AGENTS_FILE).filter((x, i) => i % 2 === 0).map((s) => s.trim()).join('\n\n') + '\n';
+  }
+  function toAgentsFiles(input, brand, doc) {
+    const p = fillAgents(input, brand, doc, 'REPO', 'APP').split(AGENTS_FILE), files = { 'AGENTS.md': p[0].trim() + '\n' };
+    for (let i = 1; i < p.length; i += 2) files[p[i]] = p[i + 1].trim() + '\n';
+    return files;
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  return {
+    PALETTES, FIELDS, FONTS, RADII, THEMES, TYPE_SCALE, DEFAULT_PRESET, COMPONENTS,
+    COLOR_SETS, colorSetOf, DEFAULT_BRAND, normalizeBrand, brandSlug,
+    normalize, encodePreset, decodePreset, shufflePreset,
+    resolve, lookup, hexToOklch, oklchCss, contrast,
+    toCss, toFigma, toTokensStudio, toDtcg, toAgentsMd, toAgentsFiles,
+  };
+});
+
+</script>
+<script>
+(function () {
+  const E = window.IhubTokens;
+  const ICON = {"plus":"\u003cpath d=\"M5 12h14\"/>\u003cpath d=\"M12 5v14\"/>","circle-check":"\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/>\u003cpath d=\"m16 9-5.5 5.5L8 12\"/>","loader-circle":"\u003cpath d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>","truck":"\u003cpath d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/>\u003cpath d=\"M15 18H9\"/>\u003cpath d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/>\u003ccircle cx=\"17\" cy=\"18\" r=\"2\"/>\u003ccircle cx=\"7\" cy=\"18\" r=\"2\"/>","circle-alert":"\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/>\u003cline x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/>\u003cline x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","sparkles":"\u003cpath d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/>\u003cpath d=\"M20 2v4\"/>\u003cpath d=\"M22 4h-4\"/>\u003ccircle cx=\"4\" cy=\"20\" r=\"2\"/>","package":"\u003cpath d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/>\u003cpath d=\"M12 22V12\"/>\u003cpolyline points=\"3.29 7 12 12 20.71 7\"/>\u003cpath d=\"m7.5 4.27 9 5.15\"/>","bell":"\u003cpath d=\"M10.268 21a2 2 0 0 0 3.464 0\"/>\u003cpath d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","x":"\u003cpath d=\"M18 6 6 18\"/>\u003cpath d=\"m6 6 12 12\"/>","chevron-right":"\u003cpath d=\"m9 18 6-6-6-6\"/>","inbox":"\u003cpolyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/>\u003cpath d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>","paperclip":"\u003cpath d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>","arrow-up":"\u003cpath d=\"m5 12 7-7 7 7\"/>\u003cpath d=\"M12 19V5\"/>"};
+  // mở bằng dev-docs.html?preset=b0ii002&brand=SellPilot để xem đúng cấu hình của designer
+  const q = new URLSearchParams(location.search);
+  const preset = E.decodePreset(q.get('preset') || '') || E.decodePreset('a1Nhw') || E.DEFAULT_PRESET;
+  const brand = E.normalizeBrand(q.get('brand') || "Na Studio");
+  const t = E.resolve(preset);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const hex = (v) => E.lookup(t, v);
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- token CSS cho chính trang này ---------- */
+  const decl = (m) => Object.keys(t[m]).map((k) => `--${k}:${hex(t[m][k])};`).join('');
+  $('tokens').textContent = `:root{${decl('light')}` +
+    Object.keys(t.radius).map((k) => `${k === 'base' ? '--radius' : '--radius-' + k}:${t.radius[k]}rem;`).join('') +
+    `--font-sans:${t.fonts.sans.stack};--font-heading:${t.fonts.heading.stack};}.dark{${decl('dark')}}`;
+  const fonts = [t.fonts.sans, t.fonts.heading].filter((f, i, a) => a.findIndex((x) => x.id === f.id) === i);
+  fonts.filter((f) => f.google).forEach((f) => {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?family=${f.google}&display=swap`; document.head.appendChild(l);
+  });
+
+  /* ---------- brand, icon, preset ---------- */
+  document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = brand; });
+  $('brand-mark').textContent = brand.charAt(0);
+  document.title = brand + '. Design System Foundation — Dev handoff';
+  document.querySelectorAll('[data-icon]').forEach((n) => n.insertAdjacentHTML('afterbegin', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n.dataset.icon]}</svg>`));
+  $('preset-chip').textContent = '--preset ' + t.code;
+
+  const urlFor = (code, b) => '?' + new URLSearchParams(Object.assign({ preset: code }, b && b !== E.DEFAULT_BRAND ? { brand: b } : {}));
+  const codeOf = (s) => E.encodePreset(Object.assign({}, preset, s.preset));
+  const cur = E.COLOR_SETS.find((s) => codeOf(s) === t.code);
+  $('p-set').innerHTML = (cur ? '' : '<option value="">Tuỳ chỉnh</option>') + E.COLOR_SETS.map((s) => `<option value="${codeOf(s)}"${s === cur ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
+  $('p-code').value = t.code; $('p-brand').value = brand;
+  $('p-set').onchange = (e) => { if (e.target.value) { $('p-code').value = e.target.value; $('picker').requestSubmit(); } };
+  $('p-code').oninput = () => $('p-code').setCustomValidity('');
+  $('picker').onsubmit = (e) => {
+    e.preventDefault();
+    const p = E.decodePreset($('p-code').value.trim().replace(/^--preset\s+/, ''));
+    if (!p) { $('p-code').setCustomValidity('Mã preset không hợp lệ'); $('p-code').reportValidity(); return; }
+    location.search = urlFor(E.encodePreset(p), E.normalizeBrand($('p-brand').value));
+  };
+  $('dl-css').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([E.toCss(preset, brand)], { type: 'text/css' }));
+    a.download = 'globals.css'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('share').textContent = $('share').dataset.copy = 'dev-docs.html' + urlFor(t.code, brand);
+  $('sets').innerHTML = E.COLOR_SETS.map((s) => {
+    const p = Object.assign({}, preset, s.preset), r = E.resolve(p);
+    const strip = ['primary', 'primary-soft', 'chart-1', 'chart-2', 'chart-3'].map((k) => `<span title="${k}" style="background:${E.lookup(r, r.light[k])}"></span>`).join('');
+    return `<div class="set"><b>${esc(s.label)}</b><div class="strip">${strip}</div><code class="copyable" data-copy="--preset ${r.code}">--preset ${r.code}</code><a href="${urlFor(r.code, brand)}#preset">Xem trang này với ${esc(s.label)}</a></div>`;
+  }).join('');
+
+  /* ---------- 1. font, cn() ---------- */
+  const fam = (f) => f.label.replace(/ /g, '_'), vname = (f) => '--font-' + f.id;
+  const g = fonts.filter((f) => f.google), l = fonts.filter((f) => !f.google);
+  const wOf = (f) => '[' + f.google.split('@')[1].split(';').map((w) => `"${w}"`).join(', ') + ']';
+  $('font-name').textContent = fonts.map((f) => f.label).join(' + ');
+  const same = fonts.length === 1, id = (f) => same ? 'font' : f === t.fonts.sans || f.id === t.fonts.sans.id ? 'font' : 'heading';
+  $('font-code').textContent = '// app/layout.tsx\n' +
+    (g.length ? `import { ${g.map(fam).join(', ')} } from "next/font/google";\n` : '') + (l.length ? 'import localFont from "next/font/local";\n' : '') + '\n' +
+    fonts.map((f) => f.google
+      ? `const ${id(f)} = ${fam(f)}({\n  subsets: ["latin"],   // thêm "vietnamese" nếu font có hỗ trợ\n  weight: ${wOf(f)},\n  variable: "${vname(f)}",\n});`
+      : `// ${f.label} không có trên Google Fonts: đặt file .woff2 được cấp phép vào app/fonts\nconst ${id(f)} = localFont({\n  src: [\n    { path: "./fonts/${f.label.replace(/ /g, '')}-Regular.woff2", weight: "400" },\n    { path: "./fonts/${f.label.replace(/ /g, '')}-Medium.woff2", weight: "500" },\n    { path: "./fonts/${f.label.replace(/ /g, '')}-Bold.woff2", weight: "700" },\n  ],\n  variable: "${vname(f)}",\n});`).join('\n\n');
+  $('font-after').innerHTML = (same ? '' : 'Preset này dùng 2 font, nên đổi thành <code>className={`${font.variable} ${heading.variable}`}</code>. ') +
+    'Sau đó sửa trong <code>@theme</code> của <code>globals.css</code>' + (g.length ? ' và xoá dòng <code>@import url("https://fonts.googleapis.com…")</code>' : '') + ':';
+  const tail = ', ui-sans-serif, system-ui, sans-serif;';
+  $('font-theme').textContent = `--font-sans: var(${vname(t.fonts.sans)})${tail}\n--font-heading: var(${vname(t.fonts.heading)})${tail}`;
+  document.querySelectorAll('pre code').forEach((c) => {
+    if (c.textContent.includes('__TEXT_KEYS__')) c.textContent = c.textContent.replace('__TEXT_KEYS__', E.TYPE_SCALE.map((x) => `"${x[0]}"`).join(', ').replace(/("b4", )/, '$1\n             '));
+  });
+
+  /* ---------- copy ---------- */
+  const toast = $('toast');
+  function copy(text) {
+    const done = () => { toast.textContent = 'Đã copy: ' + (text.length > 40 ? text.slice(0, 40) + '…' : text); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1200); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { const a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+  }
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-copy]'); if (el) copy(el.dataset.copy); });
+  document.querySelectorAll('pre').forEach((pre) => {
+    const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.onclick = () => copy(pre.querySelector('code').innerText); pre.appendChild(b);
+  });
+  const cls = (c) => `<code class="copyable" data-copy="${esc(c)}">${esc(c)}</code>`;
+
+  const nSem = Object.keys(t.light).length;
+  $('count-chip').textContent = nSem + ' màu semantic';
+  $('sem-count').textContent = nSem + ' token';
+
+  /* ---------- 3. semantic ---------- */
+  const USE = {
+    'background': 'Nền trang', 'foreground': 'Chữ chính', 'card': 'Nền card, bảng', 'card-foreground': 'Chữ trong card',
+    'popover': 'Nền menu, popover, dialog, sheet', 'popover-foreground': 'Chữ trong popover',
+    'primary': 'Nút chính, link, mục đang chọn', 'primary-foreground': 'Chữ, icon trên primary',
+    'secondary': 'Nút phụ', 'secondary-foreground': 'Chữ trên secondary',
+    'muted': 'Nền phụ: tab list, skeleton', 'muted-foreground': 'Chữ phụ, mô tả, placeholder',
+    'accent': 'Nền khi hover hoặc đang chọn', 'accent-foreground': 'Chữ trên accent',
+    'destructive': 'Xoá, lỗi (chữ trắng)', 'success': 'Thành công', 'success-foreground': 'Chữ trên success',
+    'warning': 'Cảnh báo', 'warning-foreground': 'Chữ trên warning',
+    'primary-soft': 'Ô icon, nhãn màu thương hiệu', 'success-soft': 'Nhãn: đã giao, hoàn tất', 'warning-soft': 'Nhãn: đang vận chuyển, sắp hết',
+    'info-soft': 'Nhãn: đang xử lý', 'destructive-soft': 'Nhãn: thất bại, quá hạn',
+    'border': 'Viền mặc định, chỉ cần class border', 'input': 'Viền ô nhập, switch tắt', 'ring': 'Focus ring',
+    'chart-1': 'Biểu đồ, chuỗi 1', 'chart-2': 'Chuỗi 2', 'chart-3': 'Chuỗi 3', 'chart-4': 'Chuỗi 4', 'chart-5': 'Chuỗi 5',
+    'sidebar': 'Nền sidebar', 'sidebar-foreground': 'Chữ sidebar', 'sidebar-primary': 'Logo, mục nổi bật', 'sidebar-primary-foreground': 'Chữ trên sidebar-primary',
+    'sidebar-accent': 'Mục đang chọn, hover', 'sidebar-accent-foreground': 'Chữ mục đang chọn', 'sidebar-border': 'Viền sidebar', 'sidebar-ring': 'Focus trong sidebar',
+  };
+  const twFor = (k) => /(^|-)foreground$/.test(k) ? 'text-' + k : /(^|-)border$|^input$/.test(k) ? 'border-' + k : /(^|-)ring$/.test(k) ? 'ring-' + k : 'bg-' + k;
+  const swatch = (v) => `<span class="sw" style="background:${hex(v)}"></span><code>${esc(v[0] === '#' ? E.oklchCss(v) : v.replace(/^color\./, '').replace(/\./g, '/'))}</code>`;
+  $('color-table').insertAdjacentHTML('beforeend', Object.keys(t.light).map((k) =>
+    `<tr><td><code>--${k}</code></td><td>${cls(twFor(k))}</td><td class="swc">${swatch(t.light[k])}</td><td class="swc">${swatch(t.dark[k])}</td><td class="note">${esc(USE[k] || (/-soft-foreground$/.test(k) ? 'Chữ trên ' + k.replace('-foreground', '') : ''))}</td></tr>`).join(''));
+
+  $('layers').innerHTML = ['sidebar', 'background', 'card', 'popover', 'accent'].map((k) =>
+    `<div style="background:${hex(t.dark[k])};color:${hex(t.dark.foreground)}"><b>${k}</b><small>${hex(t.dark[k])}</small></div>`).join('');
+
+  /* ---------- 4. palette ---------- */
+  $('palettes').innerHTML = Object.keys(t.colors).filter((p) => typeof t.colors[p] !== 'string').map((p) => {
+    const c = t.colors[p], steps = Object.keys(c);
+    return `<div class="pal"><div class="pal-name">${p}</div><div class="pal-row" style="--n:${steps.length}">` +
+      steps.map((s) => `<div><button type="button" aria-label="Copy ${p}/${s} ${c[s]}" title="${p}/${s} · ${c[s]}" data-copy="${c[s]}" style="width:100%;background:${c[s]}"></button><small>${s}</small></div>`).join('') + `</div></div>`;
+  }).join('');
+
+  /* ---------- 5. migrate ---------- */
+  const M = [
+    ['Nền, chữ, viền'],
+    ['background/primary', 'bg-background', 'Nền trang, không phải màu thương hiệu'], ['background/secondary', 'bg-muted', 'Đậm hơn bản cũ một chút'],
+    ['background/brand', 'bg-primary text-primary-foreground', ''],
+    ['text/primary', 'text-foreground', 'Chữ chính'], ['text/secondary', 'text-muted-foreground', ''],
+    ['text/inverse', 'text-primary-foreground', 'Chữ trên nền thương hiệu'], ['text/brand', 'text-primary', ''],
+    ['border/default', 'border', 'Màu viền mặc định đã là border'], ['border/brand', 'border-primary', ''], ['border/focus', 'border-ring', ''],
+    ['Button'],
+    ['button/primary/bg', 'bg-primary', 'Dùng component Button'], ['button/primary/hover', 'hover:bg-primary/90', 'Không còn biến riêng'],
+    ['button/primary/pressed', 'active:bg-primary/80', 'Không còn biến riêng'], ['button/primary/text', 'text-primary-foreground', ''],
+    ['Input'],
+    ['input/border', 'border-input', ''], ['input/focus', 'focus-visible:border-ring', ''], ['input/placeholder', 'placeholder:text-muted-foreground', ''],
+    ['Màu gốc'],
+    ['color/success/*', 'bg-success · bg-success-soft', 'Chọn theo ngữ cảnh'], ['color/warning/*', 'bg-warning · bg-warning-soft', ''], ['color/error/*', 'bg-destructive · bg-destructive-soft', 'error đổi tên thành destructive'],
+  ];
+  $('migrate-table').insertAdjacentHTML('beforeend', M.map((r) => r.length === 1 ? `<tr class="group"><th colspan="3">${esc(r[0])}</th></tr>`
+    : `<tr><td><code>${esc(r[0])}</code></td><td>${r[1].split(' · ').map(cls).join(' ')}</td><td class="note">${esc(r[2])}</td></tr>`).join(''));
+
+  /* ---------- 7. type ---------- */
+  const W = { 400: 'Regular', 500: 'Medium', 700: 'Bold' };
+  const sample = (n) => /^h/.test(n) ? 'Quản lý kho hàng' : /^s/.test(n) ? 'Đơn hàng trong tuần' : /^label/.test(n) ? 'Tạo đơn hàng' : 'Cập nhật tồn kho sau mỗi lần nhập và xuất.';
+  $('type-list').innerHTML = E.TYPE_SCALE.map(([n, name, w, s, lh, h]) =>
+    `<div class="type-row"><div>${cls('text-' + n)}<div class="meta">${name}</div></div>` +
+    `<div style="font-size:${s}px;line-height:${lh}px;font-weight:${w};font-family:var(${h ? '--font-heading' : '--font-sans'})">${sample(n)}</div>` +
+    `<div class="meta">${s}/${lh} · ${W[w]}${h ? '<br>font-heading' : ''}</div></div>`).join('');
+
+  /* ---------- 8. radius ---------- */
+  const px = (k) => +(t.radius[k] * 16).toFixed(2);
+  const ROLE = { sm: 'ô icon nhỏ, item trong menu', md: 'button, input, select, popover', lg: 'dialog, alert, AI composer', xl: 'card', '4xl': 'badge' };
+  $('radius-roles').innerHTML = Object.keys(ROLE).map((k) => `<div class="shape copyable" data-copy="rounded-${k}" style="border-radius:var(--radius-${k})"><div><b>rounded-${k}</b>${px(k)}px<br>${ROLE[k]}</div></div>`).join('');
+  const RS = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, '2xl': 1.8, '3xl': 2.2, '4xl': 2.6 };
+  $('radius-table').insertAdjacentHTML('beforeend', `<tr><td><code>--radius</code></td><td>gốc</td><td>${t.radius.base}rem · ${px('base')}px</td></tr>` +
+    Object.keys(RS).map((k) => `<tr><td>${cls('rounded-' + k)}</td><td>${RS[k] === 1 ? '= --radius' : '--radius × ' + RS[k]}</td><td>${px(k)}px</td></tr>`).join(''));
+
+  /* ---------- 10. component ---------- */
+  const OWN = { 'Logo': 'file logo thật', 'Status Badge': 'Badge, variant *-soft', 'Ask AI Button': 'Button outline', 'AI Suggestion': 'Item', 'AI Message': 'div', 'AI Composer': 'Textarea, Button',
+    'AI Permission Group': 'Accordion, Badge', 'AI Sidebar': 'Sheet, Tabs, Accordion', 'Navigation Bar Item': 'Link', 'Navigation Bar': 'Button, Avatar, Sheet (mobile)', 'Language Switch': 'Tabs hoặc Dropdown Menu', 'Website Navbar': 'Button, Navigation Menu',
+    'Combobox': 'Popover, Command', 'Date Picker': 'Popover, Calendar', 'Data Table': 'Table, @tanstack/react-table', 'Typography': 'class text-h*, text-b*' };
+  let grp = '';
+  $('comp-table').insertAdjacentHTML('beforeend', E.COMPONENTS.map((c) => {
+    const head = c.group !== grp ? `<tr class="group"><th colspan="3">${esc(c.group)}</th></tr>` : ''; grp = c.group;
+    const how = c.name === 'Icon' ? '<code>lucide-react</code>' : OWN[c.name] ? 'Tự dựng: ' + esc(OWN[c.name]) : cls('npx shadcn@latest add ' + c.slug);
+    return head + `<tr><td>${OWN[c.name] && c.group !== 'Form' && !/^(Data Table|Typography)$/.test(c.name) ? esc(c.name) : `<a href="${c.url}">${esc(c.name)}</a>`}</td><td>${how}</td><td class="note">${esc(c.props)}</td></tr>`;
+  }).join(''));
+
+  /* ---------- light / dark ---------- */
+  const root = document.documentElement, btn = $('mode-btn');
+  const sync = () => { btn.textContent = root.classList.contains('dark') ? 'Light' : 'Dark'; };
+  if (matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  btn.onclick = () => { root.classList.toggle('dark'); sync(); };
+  sync();
+})();
+</script>
+</body>
+</html>

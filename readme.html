@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README · Na Studio. Design System Foundation</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #0a0a0a; --muted: #f5f5f5; --muted-fg: #737373; --line: #e5e5e5;
+    --brand: #0d69b3; --brand-soft: #eff7fd; --code-bg: #f5f5f5; --warn-bg: #fffbeb; --warn-line: #fcd34d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+      --brand: #4598da; --brand-soft: #06365a55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+    --brand: #4598da; --brand-soft: #06365a55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--brand); }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 8px; }
+  nav.toc a { display: block; color: var(--muted-fg); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid var(--line); }
+  nav.toc a:hover { color: var(--fg); border-color: var(--brand); }
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 8px; }
+  header.hero h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  header.hero p { margin: 0; color: var(--muted-fg); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted-fg); }
+  h2 { font-size: 21px; margin: 44px 0 10px; scroll-margin-top: 16px; }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted-fg); font-weight: 600; font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  .note { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .tip { border: 1px solid var(--line); background: var(--brand-soft); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .sw { display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); vertical-align: middle; margin-right: 6px; }
+  .theme-toggle { position: fixed; top: 12px; right: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+
+  /* demo component — dùng đúng biến shadcn của preset */
+  .demo { border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; margin: 12px 0; }
+  .demo-pane { background: var(--background); color: var(--foreground); font-family: var(--font-sans); border-radius: 10px; padding: 16px; display: grid; gap: 14px; border: 1px solid var(--line); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .demo-row.top { align-items: flex-start; }
+  .demo-label { font-size: 12px; color: var(--muted-fg); margin-bottom: -8px; }
+  .d-btn { min-height: 40px; padding: 8px 16px; border-radius: var(--radius-md); border: 1px solid transparent; font: 700 14px/1 var(--font-sans); background: var(--primary); color: var(--primary-foreground); display: inline-flex; align-items: center; }
+  .d-btn.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-btn.outline { background: var(--background); color: var(--foreground); border-color: var(--border); }
+  .d-btn.ghost { background: transparent; color: var(--foreground); }
+  .d-btn.destructive { background: var(--destructive); color: #fff; }
+  .d-badge { min-height: 24px; padding: 2px 10px; border-radius: var(--radius-4xl); font: 700 12px/22px var(--font-sans); background: var(--primary); color: var(--primary-foreground); border: 1px solid transparent; }
+  .d-badge.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-badge.outline { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .d-badge.destructive { background: var(--destructive); color: #fff; }
+  .d-badge.success { background: var(--success); color: var(--success-foreground); }
+  .d-badge.warning { background: var(--warning); color: var(--warning-foreground); }
+  .d-input { width: 200px; min-height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-md); border: 1px solid var(--input); color: var(--muted-foreground); font: 14px/20px var(--font-sans); }
+  .d-input.focus { border: 2px solid var(--ring); }
+  .d-input.invalid { border: 2px solid var(--destructive); }
+  .d-switch { width: 36px; height: 20px; border-radius: 999px; background: var(--input); position: relative; }
+  .d-switch.on { background: var(--primary); }
+  .d-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--background); }
+  .d-switch.on::after { left: 18px; }
+  .d-check { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--input); }
+  .d-check.on { background: var(--primary); border-color: var(--primary); }
+  .d-card { width: 300px; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 20px; display: grid; gap: 14px; }
+  .d-card b { font: 500 18px/1.4 var(--font-heading); }
+  .d-card small { color: var(--muted-foreground); font-size: 14px; }
+  .d-card .slot { border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 14px; text-align: center; color: var(--muted-foreground); font-size: 13px; }
+  .d-alert { width: 300px; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-lg); padding: 10px 14px; font-size: 14px; }
+  .d-alert b { display: block; }
+  .d-alert span { color: var(--muted-foreground); }
+  .d-alert.destructive, .d-alert.destructive span { color: var(--destructive); }
+
+  .flow svg { display: block; width: 100%; min-width: 600px; max-width: 680px; margin: 0 auto; font-family: inherit; }
+  .flow rect { stroke: var(--line); }
+  .flow .ds rect, .flow rect.ds { fill: var(--brand-soft); stroke: var(--brand); }
+  .flow .ho rect, .flow rect.ho { fill: var(--brand); stroke: var(--brand); }
+  .flow .dv rect, .flow rect.dv { fill: var(--muted); stroke: var(--muted-fg); }
+  .flow text { fill: var(--fg); font-size: 12px; dominant-baseline: central; }
+  .flow g text { text-anchor: middle; }
+  .flow .h { font-size: 14px; font-weight: 600; }
+  .flow .ho text { fill: var(--bg); }
+  .flow path.a { fill: none; stroke: var(--muted-fg); stroke-width: 1.5; marker-end: url(#flow-arrow); }
+  .flow path.back { stroke-dasharray: 4 4; }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    nav.toc { position: static; margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<main style="max-width:820px;margin:0 auto;padding:32px 16px 80px">
+<p><a href="index.html">← Trang hướng dẫn</a></p>
+<h1>Na Studio. Design System Foundation</h1>
+<p>Tailwind v4 + shadcn/ui</p>
+<p>Tên biến, màu và bo góc theo <a href="https://ui.shadcn.com/docs/theming" rel="nofollow">shadcn/ui theming</a>. Có <strong>preset</strong> giống<br>
+<a href="https://ui.shadcn.com/create" rel="nofollow">ui.shadcn.com/create</a>: chọn Base Color / Theme / Chart Color / Heading / Font / Radius,<br>
+cả cấu hình được nén thành một mã ngắn (<code class="notranslate">--preset a1Nhw</code>) để chia sẻ, mở lại hoặc build.</p>
+<markdown-accessiblity-table><div class="table-wrap"><table role="table">
+<thead>
+<tr>
+<th>File</th>
+<th>Dùng cho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">src/engine.js</code></td>
+<td>Nguồn duy nhất: palette, preset, mapping shadcn, xuất CSS/JSON/Figma</td>
+</tr>
+<tr>
+<td><code class="notranslate">build.js</code></td>
+<td>Sinh tất cả file bên dưới</td>
+</tr>
+<tr>
+<td><code class="notranslate">globals.css</code></td>
+<td>Tailwind v4 — copy vào <code class="notranslate">app/globals.css</code> của project shadcn</td>
+</tr>
+<tr>
+<td><code class="notranslate">na-studio-tokens-studio.json</code></td>
+<td>Tokens Studio for Figma (set <code class="notranslate">Global</code> / <code class="notranslate">Light</code> / <code class="notranslate">Dark</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">na-studio-variables-dtcg.json</code></td>
+<td>W3C DTCG (Style Dictionary, Variables Import Export…)</td>
+</tr>
+<tr>
+<td><code class="notranslate">figma-plugin/</code></td>
+<td>Plugin Figma có UI chọn preset + nút Apply (variables, text styles, toàn bộ component shadcn)</td>
+</tr>
+<tr>
+<td><code class="notranslate">huong-dan.html</code></td>
+<td><strong>Hướng dẫn sử dụng</strong> đầy đủ — mở bằng trình duyệt (sinh từ <code class="notranslate">docs/huong-dan.template.html</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">dev-docs.html</code></td>
+<td><strong>Dev handoff</strong> — cài đặt, bảng token, recipe component. Gửi kèm <code class="notranslate">?preset=&lt;mã&gt;&amp;brand=&lt;tên&gt;</code> để dev xem đúng cấu hình (sinh từ <code class="notranslate">docs/dev.template.html</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">AGENTS.md</code></td>
+<td>Luật chung cho AI coding agent (sinh từ <code class="notranslate">docs/agents.template.md</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">docs/ai/</code></td>
+<td>Tài liệu agent đọc khi cần: <code class="notranslate">tokens.md</code>, <code class="notranslate">components.md</code>, <code class="notranslate">repo.md</code> (sinh tự động), <code class="notranslate">figma-mcp.md</code> (viết tay)</td>
+</tr>
+<tr>
+<td><code class="notranslate">CLAUDE.md</code>, <code class="notranslate">.cursor/rules/</code>, <code class="notranslate">.agents/</code></td>
+<td>Adapter cho Claude Code, Cursor, Antigravity. Chỉ trỏ về <code class="notranslate">AGENTS.md</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">scripts/lucide.js</code></td>
+<td>Sinh icon từ gói công khai <code class="notranslate">lucide-static</code> (Lucide 1.91.0, ISC)</td>
+</tr>
+<tr>
+<td><code class="notranslate">legacy/</code></td>
+<td>Bản cũ (<code class="notranslate">source.json</code>, <code class="notranslate">gen.py</code>, <code class="notranslate">typo.py</code>) để đối chiếu</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<h2>Build</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">node build.js                  <span class="pl-c"><span class="pl-c">#</span> preset mặc định a1Nhw (Neutral · ihubTech · BT Beau Sans · Default radius)</span>
+node build.js --preset a3TFW   <span class="pl-c"><span class="pl-c">#</span> preset bất kỳ</span>
+node build.js --preset b0ii002 --brand <span class="pl-s"><span class="pl-pds">"</span>SellPilot<span class="pl-pds">"</span></span>   <span class="pl-c"><span class="pl-c">#</span> Fresh Green + tên brand trong tiêu đề file</span></pre></div>
+<p>Sửa <code class="notranslate">figma-plugin/ui.template.html</code> hoặc <code class="notranslate">src/engine.js</code> → chạy lại <code class="notranslate">node build.js</code> (ui.html được sinh từ template).</p>
+<h2>Preset builder</h2>
+<ul>
+<li><strong>Figma:</strong> Plugins → Development → Import plugin from manifest… → <code class="notranslate">figma-plugin/manifest.json</code>, chạy <strong>Na Studio. Design System Foundation</strong></li>
+<li><strong>Trình duyệt:</strong> mở thẳng <code class="notranslate">figma-plugin/ui.html</code> (URL tự cập nhật <code class="notranslate">?preset=…</code> để chia sẻ)</li>
+</ul>
+<markdown-accessiblity-table><div class="table-wrap"><table role="table">
+<thead>
+<tr>
+<th>Nút</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên brand</td>
+<td>Tên hiện trong Logo, Sidebar, navbar, AI Sidebar, preview và file xuất ra. Không nằm trong mã preset (bản trình duyệt lưu ở <code class="notranslate">&amp;brand=</code>). Apply lại là đổi tên tại chỗ, không cần vẽ lại component</td>
+</tr>
+<tr>
+<td>Bộ màu</td>
+<td>Chọn một lần Base Color + Theme + Chart Color: <strong>ihubTech</strong> (xanh dương) · <strong>Fresh Green</strong>, <strong>Forest Green</strong>, <strong>Emerald</strong>, <strong>Teal</strong> (xanh lá). Font và Radius giữ nguyên</td>
+</tr>
+<tr>
+<td><code class="notranslate">--preset xxxx</code></td>
+<td>Bấm để copy mã preset</td>
+</tr>
+<tr>
+<td>Open Preset</td>
+<td>Dán mã (<code class="notranslate">a1Nhw</code>, <code class="notranslate">--preset a1Nhw</code>, hoặc URL có <code class="notranslate">?preset=</code>)</td>
+</tr>
+<tr>
+<td>Shuffle</td>
+<td>Random toàn bộ lựa chọn</td>
+</tr>
+<tr>
+<td>Get Code</td>
+<td>Xem / copy / tải <code class="notranslate">globals.css</code>, Tokens Studio, DTCG, <code class="notranslate">AGENTS.md</code> (cho bot viết code) của preset đang chọn</td>
+</tr>
+<tr>
+<td>Apply to Figma</td>
+<td>(chỉ trong Figma) ghi variables + text styles + components; tuỳ chọn tạo lại component, xoá variable cũ</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Mã preset có 2 dạng: <code class="notranslate">a…</code> cho các lựa chọn ban đầu (số lượng đóng băng ở <code class="notranslate">RADIX_A</code>, mã cũ luôn mở đúng) và <code class="notranslate">b…</code> (mỗi mục 1 ký tự) khi dùng lựa chọn thêm sau. <strong>Chỉ thêm lựa chọn mới vào cuối<br>
+mảng</strong> trong <code class="notranslate">engine.js</code>, không chèn giữa/xoá, nếu không mã cũ sẽ mở ra cấu hình khác.</p>
+<h2>Biến màu (shadcn)</h2>
+<p><code class="notranslate">background</code> <code class="notranslate">foreground</code> · <code class="notranslate">card</code> <code class="notranslate">card-foreground</code> · <code class="notranslate">popover</code> <code class="notranslate">popover-foreground</code> · <code class="notranslate">primary</code> <code class="notranslate">primary-foreground</code> ·<br>
+<code class="notranslate">secondary</code> <code class="notranslate">secondary-foreground</code> · <code class="notranslate">muted</code> <code class="notranslate">muted-foreground</code> · <code class="notranslate">accent</code> <code class="notranslate">accent-foreground</code> · <code class="notranslate">destructive</code> ·<br>
+<code class="notranslate">border</code> <code class="notranslate">input</code> <code class="notranslate">ring</code> · <code class="notranslate">chart-1…5</code> · <code class="notranslate">sidebar</code> <code class="notranslate">sidebar-foreground</code> <code class="notranslate">sidebar-primary</code> <code class="notranslate">sidebar-primary-foreground</code><br>
+<code class="notranslate">sidebar-accent</code> <code class="notranslate">sidebar-accent-foreground</code> <code class="notranslate">sidebar-border</code> <code class="notranslate">sidebar-ring</code></p>
+<p>Mở rộng thêm (cùng quy ước): <code class="notranslate">success</code> <code class="notranslate">success-foreground</code> <code class="notranslate">warning</code> <code class="notranslate">warning-foreground</code> ·<br>
+nền nhạt <code class="notranslate">primary-soft</code> <code class="notranslate">success-soft</code> <code class="notranslate">warning-soft</code> <code class="notranslate">info-soft</code> <code class="notranslate">destructive-soft</code> (mỗi màu kèm <code class="notranslate">-foreground</code>) cho nhãn trạng thái, ô icon.</p>
+<p>Palette <code class="notranslate">fresh</code> (Fresh / Forest Green): 500 <code class="notranslate">#2DC16B<span class="ml-1 d-inline-block border circle color-border-subtle" style="background-color: #2DC16B; height: 8px; width: 8px;"></span></code> cột chart · 600 <code class="notranslate">#169A4F<span class="ml-1 d-inline-block border circle color-border-subtle" style="background-color: #169A4F; height: 8px; width: 8px;"></span></code> primary (chữ trắng đọc được) · 800 <code class="notranslate">#10542F<span class="ml-1 d-inline-block border circle color-border-subtle" style="background-color: #10542F; height: 8px; width: 8px;"></span></code> banner, đường chart · 100 <code class="notranslate">#E4F5EB<span class="ml-1 d-inline-block border circle color-border-subtle" style="background-color: #E4F5EB; height: 8px; width: 8px;"></span></code> nền icon.</p>
+<p>CSS xuất ra <code class="notranslate">oklch()</code> như shadcn; Figma dùng hex/alias.</p>
+<p><strong>Dark mode</strong> phân lớp bằng độ sáng (Neutral): <code class="notranslate">sidebar</code> #0A0A0A &lt; <code class="notranslate">background</code> #111111 &lt; <code class="notranslate">card</code> #1F1F1F &lt; <code class="notranslate">popover</code> #262626 &lt; <code class="notranslate">accent</code> #333333. Viền trắng 16%, viền ô nhập 24% (giá trị thô, không alias). Base color có thêm bậc trung gian 350, 750, 850, 925 cho các lớp này. Dialog, Sheet, Drawer, Calendar, AI Sidebar dùng nền <code class="notranslate">popover</code>. Chữ trên <code class="notranslate">primary</code> tự chọn trắng hoặc đen: chỉ dùng trắng khi tương phản đạt 4.5.<br>
+Dùng trong Tailwind: <code class="notranslate">bg-primary text-primary-foreground</code>, <code class="notranslate">border-border</code>, <code class="notranslate">ring-ring/50</code>, <code class="notranslate">bg-chart-1</code>…</p>
+<h2>Bo góc</h2>
+<p><code class="notranslate">--radius</code> gốc (None 0 · Small 0.375rem · <strong>Default 0.625rem</strong> · Medium 0.875rem · Large 1.25rem), scale theo shadcn:</p>
+<markdown-accessiblity-table><div class="table-wrap"><table role="table">
+<thead>
+<tr>
+<th>Token</th>
+<th>Công thức</th>
+<th align="right">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">rounded-sm</code></td>
+<td><code class="notranslate">--radius × 0.6</code></td>
+<td align="right">6px</td>
+</tr>
+<tr>
+<td><code class="notranslate">rounded-md</code></td>
+<td><code class="notranslate">× 0.8</code></td>
+<td align="right">8px</td>
+</tr>
+<tr>
+<td><code class="notranslate">rounded-lg</code></td>
+<td><code class="notranslate">= --radius</code></td>
+<td align="right">10px</td>
+</tr>
+<tr>
+<td><code class="notranslate">rounded-xl</code></td>
+<td><code class="notranslate">× 1.4</code></td>
+<td align="right">14px</td>
+</tr>
+<tr>
+<td><code class="notranslate">rounded-2xl / 3xl / 4xl</code></td>
+<td><code class="notranslate">× 1.8 / 2.2 / 2.6</code></td>
+<td align="right">18 / 22 / 26px</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<h2>Typography</h2>
+<p>Giữ thang cũ, đặt tên utility Tailwind (<code class="notranslate">--text-*</code> kèm line-height + weight):</p>
+<markdown-accessiblity-table><div class="table-wrap"><table role="table">
+<thead>
+<tr>
+<th>Tailwind</th>
+<th>Figma style</th>
+<th align="right">Size/Line</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">text-h1</code> <code class="notranslate">text-h2</code> <code class="notranslate">text-h3</code> <code class="notranslate">text-h5</code></td>
+<td>Heading/H1…H5</td>
+<td align="right">48/58 · 40/48 · 32/38 · 24/28</td>
+<td>Bold, <code class="notranslate">font-heading</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">text-s1</code> <code class="notranslate">text-s2</code></td>
+<td>Subtitle/S1, S2</td>
+<td align="right">18/28 · 16/24</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><code class="notranslate">text-b1</code> … <code class="notranslate">text-b4</code></td>
+<td>Body/B1…B4</td>
+<td align="right">16/24 · 14/20 · 12/16 · 10/14</td>
+<td>Regular</td>
+</tr>
+<tr>
+<td><code class="notranslate">text-label-giant</code> … <code class="notranslate">text-label-tiny</code></td>
+<td>Label/Giant…Tiny</td>
+<td align="right">18/24 · 16/20 · 14/16 · 12/16 · 10/12</td>
+<td>Bold</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Font: <code class="notranslate">font-sans</code> (Font) và <code class="notranslate">font-heading</code> (Heading, mặc định Inherit = dùng chung font body).</p>
+<h2>Figma</h2>
+<ul>
+<li><strong>Global</strong> (1 mode): <code class="notranslate">color/&lt;palette&gt;/&lt;step&gt;</code>, <code class="notranslate">color/white|black</code>, <code class="notranslate">radius/base|sm…4xl</code> (scope Corner radius),<br>
+<code class="notranslate">font/sans|heading</code>, <code class="notranslate">text/&lt;tên&gt;/size|line-height</code>. Chỉ tạo palette mà preset dùng tới.</li>
+<li><strong>Semantic</strong> (mode <strong>Light</strong> / <strong>Dark</strong>): đúng tên shadcn ở trên, alias vào Global.</li>
+<li>Mỗi variable có <strong>code syntax WEB</strong> = <code class="notranslate">var(--primary)</code>, <code class="notranslate">var(--radius-lg)</code>… → Dev Mode hiện đúng biến CSS.</li>
+<li>Text style bind size / line-height / font family vào variable. Máy chưa cài font → fallback Inter + cảnh báo.</li>
+<li>Plugin nhớ preset đã Apply trong file Figma, lần sau mở lại đúng cấu hình.</li>
+<li>Collection <code class="notranslate">Global</code> / <code class="notranslate">Semantic</code> cũ được <strong>update tại chỗ</strong>; biến tên cũ (<code class="notranslate">background/primary</code>, <code class="notranslate">button/primary/bg</code>…)<br>
+vẫn còn cho đến khi tick <em>Xoá variable cũ không còn dùng</em> — kiểm tra layer còn bind biến cũ trước khi xoá.</li>
+</ul>
+<h2>Components (trang "Components" trong Figma)</h2>
+<p>Toàn bộ component theo <a href="https://ui.shadcn.com/docs/components" rel="nofollow">ui.shadcn.com/docs/components</a> cộng navbar và AI — 80 mục chia 7 nhóm:<br>
+Building blocks (Icon, Logo, Kbd, Menu Item, Tabs Trigger…), Form, Data display, Feedback, Overlay,<br>
+<strong>AI</strong> (Ask AI Button, AI Suggestion, AI Message, AI Composer, AI Permission Group, <strong>AI Sidebar</strong> 5 trạng thái: Welcome · History · Conversation · Connect · Permissions),<br>
+Navigation &amp; layout (thêm <strong>Navigation Bar</strong> Desktop / Mobile cho app, <strong>Website Navbar</strong> 7 bố cục: Centered · Right · Split · Menu · Spread · Left · Inline, Navigation Bar Item, Language Switch).<br>
+Navbar và AI lấy cấu trúc từ bộ Klassi nhưng theo form shadcn (Navigation Menu, Sheet, Tabs, Input Group), chỉ dùng biến Semantic có sẵn. <strong>Logo</strong> đang là logo tạm: thay logo thật trong component này thì mọi navbar đổi theo.<br>
+Mỗi nhóm nằm trong một frame nền trắng <code class="notranslate">Section / &lt;nhóm&gt;</code> (tiêu đề, mô tả, nhãn tên từng component), các section xếp dọc trên nền xám; cuối trang có 2 frame <code class="notranslate">Preview / Light</code> và <code class="notranslate">Preview / Dark</code>. Bố cục được sắp lại mỗi lần Apply, component cũ nằm lỏng trên nền được gom vào section. Mọi màu và bo góc gắn vào variable; icon đổi qua property <strong>Icon</strong> (instance swap).<br>
+Component đã có được giữ nguyên để không làm hỏng instance; tick <em>Tạo lại component đã có</em> nếu muốn vẽ lại. Riêng set <strong>Icon</strong> được thêm icon còn thiếu mà không đụng icon cũ, và component bị thiếu icon (do bản plugin cũ) được tự vẽ lại.</p>
+<h3>Icon (Lucide)</h3>
+<ul>
+<li>Set <strong>Icon</strong>: 207 icon hay dùng, 16px, đổi qua property <strong>Icon</strong> (instance swap).</li>
+<li>Tick <em>Tạo trang đủ bộ Lucide</em> để có thêm trang <strong>Lucide Icons</strong> với toàn bộ 2.184 icon (<code class="notranslate">lucide/&lt;tên&gt;</code>). Các component này cũng chọn được khi swap.</li>
+<li>Thêm icon vào set: ghi tên vào <code class="notranslate">NAMES</code> trong <code class="notranslate">scripts/lucide.js</code>, chạy <code class="notranslate">node scripts/lucide.js</code> rồi <code class="notranslate">node build.js</code>. Giấy phép: <code class="notranslate">figma-plugin/src/LUCIDE-LICENSE.txt</code>.<br>
+Danh sách + properties: <code class="notranslate">huong-dan.html</code> mục 5 (sinh từ <code class="notranslate">COMPONENTS</code> trong <code class="notranslate">src/engine.js</code>).</li>
+</ul>
+<p>Mã plugin nằm ở <code class="notranslate">figma-plugin/src/</code> (<code class="notranslate">main.js</code>, <code class="notranslate">components.js</code>, <code class="notranslate">icons.js</code>, <code class="notranslate">icons-all.js</code>); <code class="notranslate">code.js</code> do <code class="notranslate">build.js</code> ghép — đừng sửa trực tiếp.</p>
+<h2>Tokens Studio</h2>
+<p>Load <code class="notranslate">na-studio-tokens-studio.json</code> → bật theme <strong>Light</strong> hoặc <strong>Dark</strong> (Global là source) → Export to Figma → Variables.</p>
+<h2>Dùng với AI agent trong repo app</h2>
+<ol>
+<li>Trong plugin: <strong>Get Code</strong>, tải <code class="notranslate">AGENTS.md</code> vào thư mục gốc của repo app và <code class="notranslate">globals.css</code> vào <code class="notranslate">app/globals.css</code>. Bản tải từ plugin là một file tự đủ, không cần <code class="notranslate">docs/ai/</code>.</li>
+<li>Copy adapter từ thư mục này sang. <code class="notranslate">-n</code> giữ nguyên file đã có; nếu app đã có <code class="notranslate">CLAUDE.md</code> thì thêm dòng <code class="notranslate">@AGENTS.md</code> vào file đó.</li>
+</ol>
+<div class="highlight highlight-source-shell"><pre class="notranslate">cp -Rn CLAUDE.md .cursor .agents <span class="pl-s"><span class="pl-pds">"</span>/đường-dẫn/tới/repo-app/<span class="pl-pds">"</span></span></pre></div>
+<p>Kiểm tra agent đã đọc luật: hỏi "Rule 12 trong mục A1 của AGENTS.md nói gì?". Kết nối Figma: xem <a href="figma-mcp.html">docs/ai/figma-mcp.md</a>.</p>
+</main>
+</body>
+</html>

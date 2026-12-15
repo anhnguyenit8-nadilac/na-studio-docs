@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figma MCP · Na Studio. Design System Foundation</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #0a0a0a; --muted: #f5f5f5; --muted-fg: #737373; --line: #e5e5e5;
+    --brand: #0d69b3; --brand-soft: #eff7fd; --code-bg: #f5f5f5; --warn-bg: #fffbeb; --warn-line: #fcd34d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+      --brand: #4598da; --brand-soft: #06365a55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+    --brand: #4598da; --brand-soft: #06365a55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--brand); }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 8px; }
+  nav.toc a { display: block; color: var(--muted-fg); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid var(--line); }
+  nav.toc a:hover { color: var(--fg); border-color: var(--brand); }
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 8px; }
+  header.hero h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  header.hero p { margin: 0; color: var(--muted-fg); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted-fg); }
+  h2 { font-size: 21px; margin: 44px 0 10px; scroll-margin-top: 16px; }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted-fg); font-weight: 600; font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  .note { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .tip { border: 1px solid var(--line); background: var(--brand-soft); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .sw { display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); vertical-align: middle; margin-right: 6px; }
+  .theme-toggle { position: fixed; top: 12px; right: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+
+  /* demo component — dùng đúng biến shadcn của preset */
+  .demo { border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; margin: 12px 0; }
+  .demo-pane { background: var(--background); color: var(--foreground); font-family: var(--font-sans); border-radius: 10px; padding: 16px; display: grid; gap: 14px; border: 1px solid var(--line); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .demo-row.top { align-items: flex-start; }
+  .demo-label { font-size: 12px; color: var(--muted-fg); margin-bottom: -8px; }
+  .d-btn { min-height: 40px; padding: 8px 16px; border-radius: var(--radius-md); border: 1px solid transparent; font: 700 14px/1 var(--font-sans); background: var(--primary); color: var(--primary-foreground); display: inline-flex; align-items: center; }
+  .d-btn.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-btn.outline { background: var(--background); color: var(--foreground); border-color: var(--border); }
+  .d-btn.ghost { background: transparent; color: var(--foreground); }
+  .d-btn.destructive { background: var(--destructive); color: #fff; }
+  .d-badge { min-height: 24px; padding: 2px 10px; border-radius: var(--radius-4xl); font: 700 12px/22px var(--font-sans); background: var(--primary); color: var(--primary-foreground); border: 1px solid transparent; }
+  .d-badge.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-badge.outline { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .d-badge.destructive { background: var(--destructive); color: #fff; }
+  .d-badge.success { background: var(--success); color: var(--success-foreground); }
+  .d-badge.warning { background: var(--warning); color: var(--warning-foreground); }
+  .d-input { width: 200px; min-height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-md); border: 1px solid var(--input); color: var(--muted-foreground); font: 14px/20px var(--font-sans); }
+  .d-input.focus { border: 2px solid var(--ring); }
+  .d-input.invalid { border: 2px solid var(--destructive); }
+  .d-switch { width: 36px; height: 20px; border-radius: 999px; background: var(--input); position: relative; }
+  .d-switch.on { background: var(--primary); }
+  .d-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--background); }
+  .d-switch.on::after { left: 18px; }
+  .d-check { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--input); }
+  .d-check.on { background: var(--primary); border-color: var(--primary); }
+  .d-card { width: 300px; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 20px; display: grid; gap: 14px; }
+  .d-card b { font: 500 18px/1.4 var(--font-heading); }
+  .d-card small { color: var(--muted-foreground); font-size: 14px; }
+  .d-card .slot { border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 14px; text-align: center; color: var(--muted-foreground); font-size: 13px; }
+  .d-alert { width: 300px; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-lg); padding: 10px 14px; font-size: 14px; }
+  .d-alert b { display: block; }
+  .d-alert span { color: var(--muted-foreground); }
+  .d-alert.destructive, .d-alert.destructive span { color: var(--destructive); }
+
+  .flow svg { display: block; width: 100%; min-width: 600px; max-width: 680px; margin: 0 auto; font-family: inherit; }
+  .flow rect { stroke: var(--line); }
+  .flow .ds rect, .flow rect.ds { fill: var(--brand-soft); stroke: var(--brand); }
+  .flow .ho rect, .flow rect.ho { fill: var(--brand); stroke: var(--brand); }
+  .flow .dv rect, .flow rect.dv { fill: var(--muted); stroke: var(--muted-fg); }
+  .flow text { fill: var(--fg); font-size: 12px; dominant-baseline: central; }
+  .flow g text { text-anchor: middle; }
+  .flow .h { font-size: 14px; font-weight: 600; }
+  .flow .ho text { fill: var(--bg); }
+  .flow path.a { fill: none; stroke: var(--muted-fg); stroke-width: 1.5; marker-end: url(#flow-arrow); }
+  .flow path.back { stroke-dasharray: 4 4; }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    nav.toc { position: static; margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<main style="max-width:820px;margin:0 auto;padding:32px 16px 80px">
+<p><a href="index.html">← Trang hướng dẫn</a></p>
+<h1>Figma MCP: kết nối và giới hạn</h1>
+<p>Server chính thức: <code class="notranslate">https://mcp.figma.com/mcp</code> (HTTP, đăng nhập OAuth trong trình duyệt). Không cần API key; không ghi token vào repo.</p>
+<h2>Kết nối</h2>
+<p><strong>Claude Code.</strong> Nếu <code class="notranslate">claude mcp list</code> đã có dòng <code class="notranslate">figma</code> thì đừng thêm server thứ hai, chỉ cần đăng nhập: mở <code class="notranslate">claude</code> trong terminal, gõ <code class="notranslate">/mcp</code>, chọn server figma, chọn Authenticate. Máy chưa có thì cài plugin:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">claude plugin install figma@claude-plugins-official</pre></div>
+<p><strong>Cursor.</strong> Trong chat gõ <code class="notranslate">/add-plugin figma</code>, bấm Add Plugin, rồi vào Cursor Settings &gt; Tools &amp; MCP bấm Connect. Không cài được plugin thì thêm vào <code class="notranslate">~/.cursor/mcp.json</code>:</p>
+<div class="highlight highlight-source-json"><pre class="notranslate">{ <span class="pl-ent">"mcpServers"</span>: { <span class="pl-ent">"figma"</span>: { <span class="pl-ent">"url"</span>: <span class="pl-s"><span class="pl-pds">"</span>https://mcp.figma.com/mcp<span class="pl-pds">"</span></span> } } }</pre></div>
+<p><strong>Antigravity.</strong> Có tên trong danh mục client của Figma. Thêm server, rồi mở <code class="notranslate">agy</code>, gõ <code class="notranslate">/mcp</code>, chọn figma, chọn Authenticate:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">agy mcp add --type http figma https://mcp.figma.com/mcp</pre></div>
+<p><strong>Thử kết nối ở cả ba:</strong> yêu cầu agent gọi <code class="notranslate">whoami</code> của Figma. Đúng thì trả về tài khoản, gói và seat.</p>
+<h2>Dùng tool nào</h2>
+<markdown-accessiblity-table><div class="table-wrap"><table role="table">
+<thead>
+<tr>
+<th>Cần</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ảnh frame để so sánh</td>
+<td><code class="notranslate">get_screenshot</code></td>
+</tr>
+<tr>
+<td>Cây layer, vị trí, kích thước</td>
+<td><code class="notranslate">get_metadata</code></td>
+</tr>
+<tr>
+<td>Bố cục, thuộc tính, code tham khảo</td>
+<td><code class="notranslate">get_design_context</code></td>
+</tr>
+<tr>
+<td>Biến và style đang dùng trong vùng chọn</td>
+<td><code class="notranslate">get_variable_defs</code></td>
+</tr>
+<tr>
+<td>Tìm component, biến trong thư viện</td>
+<td><code class="notranslate">search_design_system</code></td>
+</tr>
+<tr>
+<td>Component Figma ứng với component code</td>
+<td><code class="notranslate">get_code_connect_map</code></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p>Đưa link bằng <strong>Copy link to selection</strong> để có <code class="notranslate">node-id</code>. Server từ xa không biết bạn đang chọn layer nào trong Figma.</p>
+<h2>Giới hạn</h2>
+<ul>
+<li><strong>Không tự đồng bộ.</strong> MCP chỉ đọc lúc được gọi. Đổi màu hay component trong Figma không tự đổi <code class="notranslate">globals.css</code> và tài liệu của bộ token.</li>
+<li><strong>Code trả về là React + Tailwind chung chung</strong>, có thể chứa hex và px cứng. Phải đổi sang token và component theo <code class="notranslate">AGENTS.md</code>.</li>
+<li><strong>Chưa có Code Connect.</strong> Bảng Figma sang code của dự án là A7, phải tra tay. Code Connect cần gói Professional trở lên và seat Full hoặc Dev.</li>
+<li><strong>Giới hạn lượt đọc:</strong> gói Starter, hoặc seat View/Collab: 20 lượt mỗi tháng. Seat Full/Dev: 200 lượt mỗi ngày ở Professional và Organization, 600 ở Enterprise. Nên gọi đúng frame cần dùng.</li>
+<li><strong>Quyền:</strong> chỉ đọc được file mà tài khoản đăng nhập mở được.</li>
+<li><strong>Frame lớn</strong> có thể trả về quá nhiều dữ liệu. Gọi <code class="notranslate">get_metadata</code> trước rồi chia nhỏ.</li>
+<li>Trạng thái hover, focus, lỗi chỉ có khi designer đã vẽ. Thiếu thì hỏi.</li>
+</ul>
+<p>Nguồn: <a href="https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/" rel="nofollow">cài server</a>, <a href="https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/" rel="nofollow">danh sách tool</a>, <a href="https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/" rel="nofollow">giới hạn</a>, <a href="https://antigravity.google/docs/mcp" rel="nofollow">MCP của Antigravity</a>, <a href="https://cursor.com/docs/mcp" rel="nofollow">MCP của Cursor</a>.</p>
+</main>
+</body>
+</html>
