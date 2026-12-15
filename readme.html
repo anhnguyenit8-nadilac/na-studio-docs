@@ -214,7 +214,7 @@ node build.js --preset b0ii002 --brand <span class="pl-s"><span class="pl-pds">"
 </tr>
 <tr>
 <td>Get Code</td>
-<td>Xem / copy / tải <code class="notranslate">globals.css</code>, Tokens Studio, DTCG, <code class="notranslate">AGENTS.md</code> (cho bot viết code) của preset đang chọn</td>
+<td>Xem / copy / tải <code class="notranslate">globals.css</code>, lệnh <strong>Cài nhanh</strong> cho dev, Tokens Studio, DTCG, <code class="notranslate">AGENTS.md</code> (cho bot viết code) của preset đang chọn</td>
 </tr>
 <tr>
 <td>Apply to Figma</td>
@@ -341,6 +341,10 @@ Danh sách + properties: <code class="notranslate">huong-dan.html</code> mục 5
 <p>Mã plugin nằm ở <code class="notranslate">figma-plugin/src/</code> (<code class="notranslate">main.js</code>, <code class="notranslate">components.js</code>, <code class="notranslate">icons.js</code>, <code class="notranslate">icons-all.js</code>); <code class="notranslate">code.js</code> do <code class="notranslate">build.js</code> ghép — đừng sửa trực tiếp.</p>
 <h2>Tokens Studio</h2>
 <p>Load <code class="notranslate">na-studio-tokens-studio.json</code> → bật theme <strong>Light</strong> hoặc <strong>Dark</strong> (Global là source) → Export to Figma → Variables.</p>
+<h2>Cài nhanh vào app shadcn</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx shadcn@latest add https://anhnguyenit8-nadilac.github.io/na-studio-docs/r/b0ii002.json</pre></div>
+<p>Đổi <code class="notranslate">b0ii002</code> thành mã preset của bạn. Có link cho 5 bộ màu với mọi mức Radius, font mặc định. Preset khác: tải file JSON ở <a href="dev-docs.html">dev-docs.html</a> hoặc <strong>Get Code → Cài nhanh → Download</strong>, đặt vào app rồi chạy <code class="notranslate">npx shadcn@latest add ./&lt;tên file&gt;.json</code>.</p>
+<p>Lệnh cập nhật <code class="notranslate">globals.css</code>, thêm <code class="notranslate">lib/cn.ts</code> và <code class="notranslate">DESIGN-SYSTEM.md</code>. Sau đó làm thêm bước nối <code class="notranslate">cn()</code> ở mục 1 của trang dev. Đổi token xong phải đăng lại trang web thì link mới đổi: <code class="notranslate">node build.js &amp;&amp; node scripts/site.js &lt;thư mục na-studio-docs&gt;</code>, commit, push.</p>
 <h2>Dùng với AI agent trong repo app</h2>
 <ol>
 <li>Trong plugin: <strong>Get Code</strong>, tải <code class="notranslate">AGENTS.md</code> vào thư mục gốc của repo app và <code class="notranslate">globals.css</code> vào <code class="notranslate">app/globals.css</code>. Bản tải từ plugin là một file tự đủ, không cần <code class="notranslate">docs/ai/</code>.</li>

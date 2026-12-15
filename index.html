@@ -170,7 +170,7 @@
       <tr><td><code>--preset xxxx</code></td><td>Bấm để copy mã preset. Mã ghi lại toàn bộ lựa chọn.</td></tr>
       <tr><td>Open Preset</td><td>Dán mã (<code>a1Nhw</code>, <code>--preset a1Nhw</code> hoặc link có <code>?preset=</code>) để mở lại cấu hình</td></tr>
       <tr><td>Shuffle</td><td>Chọn ngẫu nhiên mọi mục</td></tr>
-      <tr><td>Get Code</td><td>Xem / copy / tải <code>globals.css</code>, Tokens Studio, DTCG, <code>AGENTS.md</code> của preset đang chọn</td></tr>
+      <tr><td>Get Code</td><td>Xem / copy / tải <code>globals.css</code>, lệnh <b>Cài nhanh</b> cho dev, Tokens Studio, DTCG, <code>AGENTS.md</code> của preset đang chọn</td></tr>
       <tr><td>Apply to Figma</td><td>Chỉ có khi chạy trong Figma — xem mục 4</td></tr>
     </table></div>
     <div class="tip">Chia sẻ preset cho đồng nghiệp: gửi mã preset. Người nhận bấm <b>Open Preset</b> và dán vào là ra đúng cấu hình.</div>
@@ -219,6 +219,7 @@
 
     <h2 id="code">6. Dùng trong code</h2>
     <div class="tip"><b>Gửi cho dev:</b> mở <a href="dev-docs.html">dev-docs.html</a>, nhập mã preset và tên brand đã Apply, rồi copy link ở mục 6 của trang đó. Dev xem đúng màu, font và tải được <code>globals.css</code> khớp với Figma. Dưới đây là bản tóm tắt.</div>
+    <div class="tip"><b>Cài nhanh bằng một lệnh:</b> đầu trang <a href="dev-docs.html">dev-docs.html</a> có sẵn lệnh <code>npx shadcn@latest add …</code> theo preset đang chọn. Trong plugin: <b>Get Code → Cài nhanh</b>. Có link sẵn cho 5 bộ màu với mọi mức Radius và font mặc định. Preset khác thì tải file JSON rồi cài từ file. Sau khi cài, dev làm thêm bước <code>"cn"</code> trong <code>tsconfig.json</code> như trang dev ghi.</div>
     <div class="tip"><b>Gửi cho bot viết code</b> (Claude Code, Cursor, Codex…): trong plugin bấm <b>Get Code → AGENTS.md → Download</b>, rồi tải thêm <code>globals.css</code> ở cùng cửa sổ. Đặt <code>AGENTS.md</code> ở thư mục gốc của repo app, <code>globals.css</code> vào <code>app/globals.css</code>. Đổi preset hoặc brand thì tải lại cả hai. File này theo preset đang chọn trong plugin, không đọc biến hay component bạn sửa tay trong Figma.</div>
     <ol>
       <li>Tạo project shadcn: <code>npx shadcn@latest init</code>.</li>
@@ -1038,6 +1039,86 @@ node build.js --preset a3TFW   # preset bất kỳ</code></pre>
     return files;
   }
 
+  /* 12. OUTPUT — shadcn registry: `npx shadcn@latest add <link>`
+   *  Trang web là file tĩnh nên chỉ có sẵn link cho mọi bộ màu x bo góc, font mặc định.
+   *  Preset khác: tải file JSON rồi `npx shadcn@latest add ./<file>.json`.  */
+  const SITE_URL = 'https://anhnguyenit8-nadilac.github.io/na-studio-docs';
+  function hostedPresets() {
+    const radii = FIELDS.find((f) => f.key === 'radius').options, codes = [];
+    COLOR_SETS.forEach((s) => radii.forEach((r) => codes.push(encodePreset(Object.assign({}, DEFAULT_PRESET, s.preset, { radius: r.id })))));
+    return codes.filter((c, i) => codes.indexOf(c) === i);
+  }
+  const isHosted = (input) => hostedPresets().indexOf(resolve(input).code) > -1;
+
+  const registryFile = (input) => 'na-studio-' + resolve(input).code + '.json';
+  const registryUrl = (input) => SITE_URL + '/r/' + resolve(input).code + '.json';
+  const PM = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx --bun' };
+  // preset có trên web: cài bằng link; còn lại: cài từ file JSON đặt ở thư mục gốc của app
+  const installCmd = (input, pm) => `${PM[pm || 'npm']} shadcn@latest add ${isHosted(input) ? registryUrl(input) : './' + registryFile(input)}`;
+
+  function installGuide(input, brand) {
+    const hosted = isHosted(input);
+    return [
+      `# Cài nhanh cho dev: ${normalizeBrand(brand)}, preset ${resolve(input).code}`, '',
+      hosted ? '# 1. Chạy ở thư mục gốc của app đã có shadcn/ui, bấm y khi được hỏi'
+        : '# 1. Preset này chưa có link trên web: bấm Download, đặt file JSON vào thư mục gốc của app, rồi chạy',
+      installCmd(input), '',
+      '# Đã cài trước đó, giờ đổi preset: chạy lại kèm --overwrite', '',
+      '# 2. tsconfig.json, trong compilerOptions.paths (dùng thư mục src thì ./src/lib/cn)',
+      '"cn": ["./lib/cn"]', '',
+      '# 3. Cho AI agent: thêm dòng này vào AGENTS.md hoặc CLAUDE.md của app',
+      'Đọc DESIGN-SYSTEM.md trước khi viết giao diện.', '',
+      '# Tài liệu dev',
+      `${SITE_URL}/dev-docs.html?preset=${resolve(input).code}` + (normalizeBrand(brand) === DEFAULT_BRAND ? '' : '&brand=' + encodeURIComponent(normalizeBrand(brand))), '',
+    ].join('\n');
+  }
+
+  function toRegistry(input, brand, agentsDoc) {
+    const t = resolve(input);
+    const vars = (o) => Object.keys(o).reduce((m, k) => { m[k] = oklchCss(lookup(t, o[k])); return m; }, {});
+    const theme = { 'font-sans': t.fonts.sans.stack, 'font-heading': t.fonts.heading.stack };
+    Object.keys(RADIUS_SCALE).forEach((k) => { theme['radius-' + k] = RADIUS_SCALE[k] === 1 ? 'var(--radius)' : `calc(var(--radius) * ${RADIUS_SCALE[k]})`; });
+    TYPE_SCALE.forEach(([n, , w, s, l]) => { theme['text-' + n] = rem(s); theme[`text-${n}--line-height`] = rem(l); theme[`text-${n}--font-weight`] = String(w); });
+    // không chèn @import Google Fonts: shadcn đặt nó sau @import "tailwindcss" nên trình duyệt bỏ qua. Dev khai báo bằng next/font
+    const css = {};
+    css['@layer base'] = {
+      '*': { '@apply border-border outline-ring/50': {} },
+      body: { '@apply bg-background font-sans text-foreground': {} },
+      'h1, h2, h3, h4, h5, h6': { '@apply font-heading': {} },
+    };
+    const utils = `import { clsx, type ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// Khai báo thang chữ, nếu không tailwind-merge coi text-label-medium là màu và xoá nó
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [${TYPE_SCALE.map((x) => `"${x[0]}"`).join(', ')}],
+    },
+  },
+});
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+`;
+    const fonts = [t.fonts.sans, t.fonts.heading].filter((f, i, a) => a.indexOf(f) === i);
+    return {
+      $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+      name: 'na-studio-' + t.code, type: 'registry:theme',
+      title: normalizeBrand(brand) + '. Design System Foundation', description: 'Preset ' + t.code,
+      dependencies: ['clsx', 'tailwind-merge', 'tw-animate-css', 'lucide-react'],
+      cssVars: { theme, light: Object.assign({ radius: t.radius.base + 'rem' }, vars(t.light)), dark: vars(t.dark) },
+      css,
+      files: [
+        // file mới, không ghi đè lib/utils.ts và AGENTS.md có sẵn của app
+        { path: 'lib/cn.ts', type: 'registry:lib', content: utils },
+        { path: 'DESIGN-SYSTEM.md', type: 'registry:file', target: '~/DESIGN-SYSTEM.md', content: toAgentsMd(t.preset, brand, agentsDoc) },
+      ],
+      docs: 'Còn 1 bước: thêm "cn": ["./lib/cn"] vào compilerOptions.paths trong tsconfig.json. ' + `Khai báo font ${fonts.map((f) => f.label + (f.google ? ' bằng next/font/google' : ' bằng next/font/local')).join(', ')}. ` + 'Tài liệu: ' + SITE_URL + '/dev-docs.html?preset=' + t.code,
+    };
+  }
+
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   return {
@@ -1046,6 +1127,7 @@ node build.js --preset a3TFW   # preset bất kỳ</code></pre>
     normalize, encodePreset, decodePreset, shufflePreset,
     resolve, lookup, hexToOklch, oklchCss, contrast,
     toCss, toFigma, toTokensStudio, toDtcg, toAgentsMd, toAgentsFiles,
+    SITE_URL, hostedPresets, isHosted, toRegistry, installCmd, installGuide, registryUrl, registryFile,
   };
 });
 
