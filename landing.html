@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPS Bàu Cạn. Design System Foundation</title>
+<style>
+:root{
+  --background: #FFFFFF;
+  --foreground: #0A0A0A;
+  --card: #FFFFFF;
+  --card-foreground: #0A0A0A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0A0A;
+  --primary: #169A4F;
+  --primary-foreground: #FAFAFA;
+  --secondary: #F5F5F5;
+  --secondary-foreground: #171717;
+  --muted: #F5F5F5;
+  --muted-foreground: #737373;
+  --accent: #F5F5F5;
+  --accent-foreground: #171717;
+  --destructive: #DC2626;
+  --success: #16A34A;
+  --success-foreground: #FFFFFF;
+  --warning: #F59E0B;
+  --warning-foreground: #0A0A0A;
+  --primary-soft: #E4F5EB;
+  --primary-soft-foreground: #10542F;
+  --success-soft: #DCFCE7;
+  --success-soft-foreground: #166534;
+  --warning-soft: #FEF3C7;
+  --warning-soft-foreground: #92400E;
+  --info-soft: #E0E7FF;
+  --info-soft-foreground: #3730A3;
+  --destructive-soft: #FEE2E2;
+  --destructive-soft-foreground: #991B1B;
+  --border: #E5E5E5;
+  --input: #E5E5E5;
+  --ring: #5BCB87;
+  --chart-1: #2DC16B;
+  --chart-2: #10542F;
+  --chart-3: #93DBAF;
+  --chart-4: #169A4F;
+  --chart-5: #C6EBD4;
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #0A0A0A;
+  --sidebar-primary: #169A4F;
+  --sidebar-primary-foreground: #FAFAFA;
+  --sidebar-accent: #F5F5F5;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #E5E5E5;
+  --sidebar-ring: #5BCB87;
+  --radius: 0.625rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.375rem;
+  --radius-4xl: 1.625rem;
+  --font-sans: "BT Beau Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "BT Beau Sans", ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.5; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.01em; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* chữ theo thang token */
+.h1 { font-size: 3rem; line-height: 3.625rem; }
+.h3 { font-size: 2rem; line-height: 2.375rem; }
+.h5 { font-size: 1.5rem; line-height: 1.75rem; }
+.s1 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+.b1 { font-size: 1rem; line-height: 1.5rem; }
+.b2 { font-size: .875rem; line-height: 1.25rem; }
+.b3 { font-size: .75rem; line-height: 1rem; }
+.lbl-l { font-size: 1rem; line-height: 1.25rem; font-weight: 700; }
+.lbl-m { font-size: .875rem; line-height: 1rem; font-weight: 700; }
+.lbl-s { font-size: .75rem; line-height: 1rem; font-weight: 700; }
+.muted { color: var(--muted-foreground); }
+
+/* nút */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font-size: .875rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+.btn.lg { height: 48px; padding: 0 24px; }
+.btn.sm { height: 36px; padding: 0 12px; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.btn-primary:hover { background: color-mix(in oklab, var(--primary) 90%, black); }
+.btn-outline { background: var(--background); color: var(--foreground); border-color: var(--border); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.btn-outline:hover { background: var(--accent); color: var(--accent-foreground); }
+.btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: var(--radius-4xl); font-size: .75rem; font-weight: 700; }
+.badge-outline { border: 1px solid var(--border); background: var(--background); }
+.badge-soft { background: var(--primary-soft); color: var(--primary-soft-foreground); }
+
+/* thanh thông báo + navbar */
+.announce { background: var(--primary-soft); color: var(--primary-soft-foreground); text-align: center; padding: 8px 16px; font-size: .75rem; }
+.announce a { text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+header { position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--background) 90%, transparent); backdrop-filter: blur(6px); }
+.navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; gap: 16px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; }
+.logo .mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); }
+.navlinks { display: flex; justify-content: center; gap: 4px; }
+.navlinks a { display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--radius-md); font-size: .875rem; font-weight: 700; color: var(--muted-foreground); }
+.navlinks a:hover { color: var(--foreground); }
+.navend { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+/* hero */
+.hero { max-width: 1200px; margin: 0 auto; padding: 0 8px; }
+.hero-inner { position: relative; overflow: hidden; border-radius: var(--radius-4xl); background: linear-gradient(to bottom, var(--background), var(--primary-soft) 55%, var(--chart-5)); padding: 80px 16px 288px; text-align: center; }
+.hero h1 { max-width: 48rem; margin: 20px auto 0; color: var(--primary-soft-foreground); }
+.hero p.sub { max-width: 36rem; margin: 16px auto 0; color: var(--primary-soft-foreground); }
+.hero .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.float { position: absolute; bottom: -48px; width: 320px; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-xl); padding: 20px; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.float.left { left: -16px; transform: rotate(12deg); }
+.float.right { right: -16px; transform: rotate(-12deg); }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 112px; margin-top: 24px; }
+.bars span { flex: 1; border-radius: 3px 3px 0 0; }
+.swatch { display: flex; align-items: center; gap: 12px; font-size: .875rem; margin-top: 12px; }
+.swatch i { width: 20px; height: 20px; border-radius: var(--radius-sm); display: inline-block; }
+
+/* khối lệnh */
+.cmd { max-width: 48rem; margin: 16px auto 0; display: flex; gap: 12px; align-items: center; overflow-x: auto; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-md); padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.cmd code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .875rem; white-space: nowrap; }
+
+section.pad { padding: 80px 0; }
+.sec-head { text-align: center; max-width: 36rem; margin: 0 auto; }
+.sec-head h2 { margin-bottom: 12px; }
+
+/* lưới component */
+.grid-comp { margin-top: 40px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
+.grid-comp li { list-style: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 64px; background: var(--background); font-size: .875rem; font-weight: 700; }
+.grid-comp li svg { color: var(--primary); }
+
+.band { background: color-mix(in oklab, var(--muted) 40%, var(--background)); }
+.cols3 { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cols2 { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.cardx { border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-xl); padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.cardx .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary-soft-foreground); }
+.cardx h3 { margin-top: 16px; }
+.cardx ul { list-style: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+.cardx li { display: flex; gap: 8px; font-size: .875rem; }
+.cardx li svg { color: var(--primary); flex: none; margin-top: 2px; }
+
+/* bảng so sánh */
+.compare { max-width: 48rem; margin: 40px auto 0; border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.compare .row { display: grid; grid-template-columns: 1fr 64px 64px; align-items: center; gap: 16px; padding: 14px 20px; }
+.compare .head { background: color-mix(in oklab, var(--muted) 40%, var(--background)); font-size: .75rem; font-weight: 700; }
+.compare .row:not(:last-child) { border-bottom: 1px solid var(--border); }
+.compare .head .tag { text-align: center; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); padding: 4px 0; }
+.compare .head .old { text-align: center; color: var(--muted-foreground); }
+.compare .ck { display: flex; justify-content: center; }
+.compare .ck.no { color: var(--muted-foreground); }
+.compare .ck.yes { color: var(--primary); }
+
+.addon { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
+.addon .big { display: grid; place-items: center; width: 80px; height: 80px; border-radius: var(--radius-xl); background: var(--primary-soft); color: var(--primary-soft-foreground); }
+
+/* CTA + footer */
+.ctawrap { max-width: 1200px; margin: 0 auto; padding: 0 8px 8px; }
+.cta-box { border-radius: var(--radius-4xl); overflow: hidden; background: var(--primary); color: var(--primary-foreground); }
+.cta-inner { text-align: center; padding: 72px 24px; }
+.cta-inner h2 { max-width: 40rem; margin: 0 auto; }
+.cta-inner p { max-width: 28rem; margin: 12px auto 0; color: color-mix(in oklab, var(--primary-foreground) 80%, transparent); }
+.cta-inner .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.btn-invert { background: var(--primary-foreground); color: var(--primary); }
+.btn-invert:hover { background: color-mix(in oklab, var(--primary-foreground) 90%, transparent); }
+.btn-onprimary { color: var(--primary-foreground); border-color: color-mix(in oklab, var(--primary-foreground) 30%, transparent); }
+.btn-onprimary:hover { background: color-mix(in oklab, var(--primary-foreground) 12%, transparent); color: var(--primary-foreground); }
+footer { border-top: 1px solid color-mix(in oklab, var(--primary-foreground) 15%, transparent); padding: 32px 24px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: .75rem; color: color-mix(in oklab, var(--primary-foreground) 80%, transparent); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.foot nav a:hover { color: var(--primary-foreground); }
+
+@media (max-width: 900px) {
+  .cols3 { grid-template-columns: 1fr; }
+  .cols2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .navbar { grid-template-columns: auto 1fr; }
+  .navlinks { display: none; }
+  .navend .btn-ghost { display: none; }
+  .grid-comp { grid-template-columns: repeat(2, 1fr); }
+  .grid-comp li:last-child { grid-column: span 2; }
+  .h1 { font-size: 2rem; line-height: 2.375rem; }
+  .addon .big { display: none; }
+  .hero-inner { padding-bottom: 320px; }
+  .float { width: 280px; }
+}
+</style>
+</head>
+<body>
+<p class="announce">Bộ nền thiết kế DPS Bàu Cạn — cài vào app shadcn bằng một lệnh. <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Lấy lệnh cài</a></p>
+
+<header>
+  <div class="wrap navbar">
+    <a class="logo lbl-l" href="#"><span class="mark"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>DPS Bàu Cạn</a>
+    <nav class="navlinks">
+      <a href="#component">Component</a>
+      <a href="#quy-trinh">Quy trình</a>
+      <a href="#so-sanh">So sánh</a>
+      <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Tài liệu dev</a>
+    </nav>
+    <div class="navend">
+      <a class="btn btn-ghost sm" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/">Hướng dẫn</a>
+      <a class="btn btn-primary sm" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Lấy lệnh cài</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="badge badge-outline">Tailwind v4 · shadcn/ui</span>
+      <h1 class="h1">Bộ nền thiết kế DPS Bàu Cạn cho cả Figma và code</h1>
+      <p class="sub b1">Designer chọn màu trong Figma, dev cài đúng bộ màu đó bằng một lệnh. Tên biến hai bên giống hệt nhau, nên không ai phải dịch tay.</p>
+      <div class="cta">
+        <a class="btn btn-primary lg" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Lấy lệnh cài</a>
+        <a class="btn btn-outline lg" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/">Xem hướng dẫn</a>
+      </div>
+      <div class="float left" aria-hidden="true">
+        <p class="lbl-m" style="display:flex;justify-content:space-between">Nhập, xuất kho <span class="b3 muted">Tuần</span></p>
+        <div class="bars">
+          <span style="height:40px;background:var(--chart-3)"></span>
+          <span style="height:64px;background:var(--chart-4)"></span>
+          <span style="height:48px;background:var(--chart-3)"></span>
+          <span style="height:80px;background:var(--chart-4)"></span>
+          <span style="height:56px;background:var(--chart-3)"></span>
+          <span style="height:96px;background:var(--chart-4)"></span>
+          <span style="height:72px;background:var(--chart-3)"></span>
+        </div>
+      </div>
+      <div class="float right" aria-hidden="true">
+        <p class="lbl-m">Biến màu semantic</p>
+        <div class="swatch"><i style="background:var(--primary)"></i>primary</div>
+        <div class="swatch"><i style="background:var(--primary-soft)"></i>primary-soft</div>
+        <div class="swatch"><i style="background:var(--success)"></i>success</div>
+        <div class="swatch"><i style="background:var(--warning)"></i>warning</div>
+        <div class="swatch"><i style="background:var(--destructive)"></i>destructive</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding:64px 16px;text-align:center">
+    <p class="b2 muted">Dev chỉ cần một dòng, chạy ở thư mục gốc của app shadcn</p>
+    <div class="cmd"><span style="color:var(--primary)">$</span><code>npx shadcn@latest add https://anhnguyenit8-nadilac.github.io/na-studio-docs/r/b0ii002.json</code></div>
+  </section>
+
+  <section id="component" class="wrap pad" style="padding-top:0">
+    <div class="sec-head"><h2 class="h3">80 component dựng sẵn, đặt tên theo <span style="color:var(--primary)">shadcn/ui</span></h2><p class="b1 muted">Dev nhìn tên là biết dùng component nào, không phải đoán.</p></div>
+    <ul class="grid-comp" id="comp-grid"></ul>
+  </section>
+
+  <section id="quy-trinh" class="band pad">
+    <div class="wrap">
+      <div class="sec-head"><span class="badge badge-soft">Quy trình</span><h2 class="h3" style="margin-top:16px">Một nguồn, ba người dùng</h2><p class="b1 muted">Từ Figma tới code tới AI agent, tất cả đọc cùng một bộ token.</p></div>
+      <div class="cols3" id="roles"></div>
+    </div>
+  </section>
+
+  <section id="so-sanh" class="wrap pad">
+    <div class="sec-head"><h2 class="h3">Khác gì so với tự chép màu</h2><p class="b1 muted">Cách cũ: designer gửi file, dev dò từng mã màu. Cách này giữ hai bên luôn khớp.</p></div>
+    <div class="compare" id="compare">
+      <div class="row head"><span>Tiêu chí</span><span class="old">Cách cũ</span><span class="tag">DPS</span></div>
+    </div>
+  </section>
+
+  <section class="band pad">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="h3">Không chỉ là file CSS</h2><p class="b1 muted">Cùng một nguồn token, xuất ra nhiều dạng cho từng công cụ.</p></div>
+      <div class="cols2">
+        <div class="cardx addon"><div><span class="b3 muted">Plugin Figma</span><h3 class="s1" style="margin-top:4px">Preset builder</h3><p class="b2 muted" style="margin-top:8px">Chọn Base Color, Theme, Chart Color, Font và Radius. Mã preset ghi lại toàn bộ, chia sẻ bằng một chuỗi ngắn.</p></div><span class="big"><svg class="icon" style="width:32px;height:32px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span></div>
+        <div class="cardx addon"><div><span class="b3 muted">Tokens Studio và DTCG</span><h3 class="s1" style="margin-top:4px">Xuất nhiều định dạng</h3><p class="b2 muted" style="margin-top:8px">Ngoài globals.css còn có file Tokens Studio và W3C DTCG, nhập thẳng vào Figma Variables hoặc Style Dictionary.</p></div><span class="big"><svg class="icon" style="width:32px;height:32px" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 1 0 0 20 2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4h2a4 4 0 0 0 4-4 10 10 0 0 0-12-8z"/></svg></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ctawrap">
+    <div class="cta-box">
+      <div class="cta-inner">
+        <h2 class="h3">Bắt đầu với bộ nền thiết kế DPS Bàu Cạn</h2>
+        <p class="b1">Cài một lệnh, hoặc gửi designer mở plugin để chọn bộ màu riêng.</p>
+        <div class="cta">
+          <a class="btn btn-invert lg" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Lấy lệnh cài</a>
+          <a class="btn btn-onprimary lg" href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/">Xem hướng dẫn</a>
+        </div>
+      </div>
+      <footer>
+        <div class="foot">
+          <span class="logo lbl-l" style="color:var(--primary-foreground)"><span class="mark" style="background:var(--primary-foreground);color:var(--primary)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>DPS Bàu Cạn</span>
+          <nav>
+            <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/">Hướng dẫn</a>
+            <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/dev-docs.html?preset=b0ii002&amp;brand=DPS%20B%C3%A0u%20C%E1%BA%A1n">Tài liệu dev</a>
+            <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/figma-mcp.html">Figma MCP</a>
+            <a href="https://anhnguyenit8-nadilac.github.io/na-studio-docs/readme.html">README</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+const I = {
+  layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+  circle:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  pen:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>',
+  code:'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+  bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  dot:'<circle cx="12" cy="12" r="3"/>',
+};
+const C = ['Button','Input','Select','Checkbox','Switch','Slider','Badge','Card','Table','Chart','Calendar','Avatar','Alert','Toast','Carousel','Dialog','Sheet','Dropdown','Command','Combobox','Sidebar','Accordion','Ask AI','AI Message','Navbar'];
+document.getElementById('comp-grid').innerHTML = C.map(n => `<li><svg class="icon" viewBox="0 0 24 24">${I.dot}</svg>${n}</li>`).join('');
+const R = [
+  ['Designer','pen','Chọn preset và brand trong plugin Figma, Apply là mọi biến, text style và component cập nhật theo.',['Một bộ màu xanh lá, nhiều mức bo góc','Dựng màn hình bằng component có sẵn','Xuất globals.css khớp với code']],
+  ['Dev','code','Cài đúng bộ màu đó bằng một lệnh shadcn. Tên biến giống hệt trong Figma nên không phải dịch tay.',['Cài một lệnh, không copy từng màu','lib/cn.ts giữ đúng thang chữ','Light và Dark tự đổi theo class']],
+  ['AI agent','bot','Đọc DESIGN-SYSTEM.md để biết luật dùng token, rồi dựng giao diện từ link Figma.',['Luật viết sẵn cho Claude, Cursor','Chỉ dùng màu semantic, cấm hex','Figma MCP đọc frame qua link']],
+];
+document.getElementById('roles').innerHTML = R.map(([t,ic,d,items]) => `<div class="cardx"><span class="ic"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24">${I[ic]}</svg></span><h3 class="s1">${t}</h3><p class="b2 muted" style="margin-top:8px">${d}</p><ul>${items.map(x=>`<li><svg class="icon" viewBox="0 0 24 24">${I.check}</svg>${x}</li>`).join('')}</ul></div>`).join('');
+const CR = ['Một nguồn token cho cả Figma và code','Cài vào app bằng một lệnh shadcn','Tên biến hai bên giống hệt nhau','Light và Dark dùng chung một bộ class','Luật sẵn cho AI agent trong repo','80 component theo chuẩn shadcn/ui'];
+document.getElementById('compare').insertAdjacentHTML('beforeend', CR.map(l => `<div class="row b2"><span>${l}</span><span class="ck no"><svg class="icon" viewBox="0 0 24 24">${I.x}</svg></span><span class="ck yes"><svg class="icon" viewBox="0 0 24 24">${I.circle}</svg></span></div>`).join(''));
+</script>
+</body>
+</html>
